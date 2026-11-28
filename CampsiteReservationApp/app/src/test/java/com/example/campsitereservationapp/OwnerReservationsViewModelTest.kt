@@ -1,15 +1,23 @@
 package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
 import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerReservationsViewModel
 import com.example.campsitereservationapp.utils.toDayOnly
+import com.google.firebase.firestore.DocumentReference
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
 import java.util.Date
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -181,5 +189,59 @@ class OwnerReservationsViewModelTest {
     fun getGuestProfile_unknownId_shouldReturnNull() {
         assertNull(viewModel.getGuestProfile("entrant-unknown"))
     }
+    // test rejectReservation
+    private fun reservationDoc(id: String, update: MockTask<Void>): DocumentReference {
+        val doc = mockk<DocumentReference>(relaxed = true)
+        every { doc.update("status", "cancelled") } returns update.task
+        every { firestore.collection("Reservations").document(id) } returns doc
+        return doc
+    }
 
+    @Test
+    fun rejectReservation_shouldMarkReservationCancelled() {
+        val doc = reservationDoc("reservation-upcoming", MockTask())
+
+        viewModel.rejectReservation(upcoming)
+
+        verify { doc.update("status", "cancelled") }
+    }
+
+    @Test
+    fun rejectReservation_shouldNotifyTheGuest() {
+        reservationDoc("reservation-upcoming", MockTask())
+        val sent = slot<Any>()
+        every { firestore.collection("Notifications").add(capture(sent)) } returns mockk(relaxed = true)
+        upcoming.campName = "Two Jack Lakeside"
+        viewModel.rejectReservation(upcoming)
+
+        val notification = sent.captured as Notifications
+        assertEquals(listOf(entrantId), notification.recipientIds)
+        assertEquals("reserveCancel", notification.type)
+        assertEquals("Reservation Rejected", notification.subject)
+        assertEquals("reservation-upcoming", notification.reservationId)
+        assertTrue(notification.message.contains("Two Jack Lakeside was rejected by the owner"))
+    }
+
+    @Test
+    fun rejectReservation_doubleTap_shouldOnlyCancelAndNotifyOnce() {
+        val doc = reservationDoc("reservation-upcoming", MockTask())
+        viewModel.rejectReservation(upcoming)
+        viewModel.rejectReservation(upcoming)
+
+        verify(exactly = 1) { doc.update("status", "cancelled") }
+        verify(exactly = 1) { firestore.collection("Notifications").add(any()) }
+    }
+
+    @Test
+    fun rejectReservation_failedUpdate_shouldAllowTryingAgain() {
+        val update = MockTask<Void>()
+        val doc = reservationDoc("reservation-upcoming", update)
+
+        viewModel.rejectReservation(upcoming)
+        update.fail()
+
+        assertFalse(viewModel.isCancelling)
+        viewModel.rejectReservation(upcoming)
+        verify(exactly = 2) { doc.update("status", "cancelled") }
+    }
 }

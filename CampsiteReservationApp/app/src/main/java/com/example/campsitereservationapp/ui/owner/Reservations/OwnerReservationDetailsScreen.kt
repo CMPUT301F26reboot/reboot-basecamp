@@ -9,7 +9,6 @@
  * Outstanding issues:
  *  - Screen descriptions page shows a guest count, but there is no implementation to
  *    input the number of guests for a reservation
- *  - Rejecting a reservation doesn't notify the guest yet
  *  - Message guest is sort of implemented but im not sure if the sent message can be viewed
  *      by the entrant
  */
@@ -176,7 +175,7 @@ fun OwnerReservationDetailsScreen(
             text = { Text("The reservation will be cancelled. This can't be undone.") },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.cancelReservation(reservationId)
+                    reservation?.let { viewModel.rejectReservation(it) }
                     showRejectDialog = false
                 }) {
                     Text("Yes, reject", color = MaterialTheme.colorScheme.error)

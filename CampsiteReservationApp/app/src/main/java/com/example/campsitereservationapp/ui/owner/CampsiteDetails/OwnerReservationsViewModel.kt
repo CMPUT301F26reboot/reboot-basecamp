@@ -15,6 +15,7 @@
 package com.example.campsitereservationapp.ui.owner.CampsiteDetails
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
@@ -125,5 +126,27 @@ class OwnerReservationsViewModel : ReservationsViewModel() {
      */
     fun getGuestProfile(entrantId: String): Profile? =
         _profiles.firstOrNull { it.id == entrantId }
+
+    /**
+     * Rejects a reservation and notifies the guest.
+     *
+     * @param reservation the reservation to reject.
+     */
+    fun rejectReservation(reservation: Reservation) {
+        if (isCancelling) return
+        cancelReservation(reservation.id)
+
+        notificationsRef.add(
+            Notifications(
+                recipientIds = listOf(reservation.entrantID),
+                type = "reserveCancel",
+                subject = "Reservation Rejected",
+                message = "Your reservation ${reservation.campName} was rejected by the owner. " +
+                        "Please click this notification to view the cancelled reservation " +
+                        "or download the CSV",
+                reservationId = reservation.id
+            )
+        )
+    }
 }
 
