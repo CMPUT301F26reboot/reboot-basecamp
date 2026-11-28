@@ -16,7 +16,8 @@
  * results, reservation updates, and owner messages), newest searches update live as the
  * entrant types, and tapping a notification marks it viewed and opens what it refers to.
  * A toggle under the header turns phone notifications on or off, the same setting as the
- * toggle on the profile screen.
+ * toggle on the profile screen. While notifications are turned off, the list is hidden and a
+ * message asks the entrant to turn them back on.
  *
  * Split into two parts: [UserNotificationsScreen] is the version that talks to
  * the ViewModel, and [UserNotificationsContent] is the UI version that just takes
@@ -100,7 +101,7 @@ fun UserNotificationsScreen(
  * The Notifications screen layout: header, notifications toggle, search bar, and the list of
  * notification cards.
  * Shows all of the entrant's notifications until something is typed, then updates the list
- * as the search text changes.
+ * as the search text changes. Shows a "turned off" message instead if notifications are off.
  *
  * @param onBack called when the back button is tapped.
  * @param onViewed called with a notification's ID when it is tapped, to mark it viewed.
@@ -187,8 +188,23 @@ fun UserNotificationsContent(
             // TODO: add filter by date feature here
 
             Spacer(Modifier.height(8.dp))
+            // notifications turned off, so hide them until they're turned back on
+            if (!viewModel.notificationsEnabled(profileId)) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Notifications turned off. Please toggle them on to view notifications",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             //if no reservations
-            if (viewModel._searchResults.isEmpty()) {
+            else if (viewModel._searchResults.isEmpty()) {
                 Box(
                     Modifier
                         .fillMaxSize()
