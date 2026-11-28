@@ -18,6 +18,12 @@ import com.example.campsitereservationapp.qrcode.CampsiteQrLink
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminAccessViewModel
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminGate
 import com.example.campsitereservationapp.ui.Admin.AdminHomeScreen
+import com.example.campsitereservationapp.ui.owner.Notifications.OwnerNotifLogScreen
+import com.example.campsitereservationapp.ui.owner.Notifications.OwnerSendNotificationScreen
+import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsitesScreen
+import com.example.campsitereservationapp.ui.Admin.BrowseProfile.AdminBrowseProfilesScreen
+import com.example.campsitereservationapp.ui.Admin.CampsiteImages.CampsiteImagesScreen
+import com.example.campsitereservationapp.ui.Admin.Notifications.AdminNotificationLogsScreen
 import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerCampsiteDetailsScreen
 import com.example.campsitereservationapp.ui.owner.OwnerLotteryCreationScreen
 import com.example.campsitereservationapp.ui.TempNavigationScreen
@@ -28,6 +34,7 @@ import com.example.campsitereservationapp.ui.entrant.SignUp.UserSignUpScreen
 import com.example.campsitereservationapp.ui.entrant.UserProfile.UserProfileScreen
 import com.example.campsitereservationapp.ui.entrant.CampsiteSearch.UserCampsiteSearchScreen
 import com.example.campsitereservationapp.ui.entrant.CurrentLotteries.UserCurrentLotteriesScreen
+import com.example.campsitereservationapp.ui.entrant.Notifications.UserNotificationsScreen
 import com.example.campsitereservationapp.ui.entrant.ReservationDetails.ReservationDetailScreen
 import com.example.campsitereservationapp.ui.entrant.Reservations.UserReservationsScreen
 import com.example.campsitereservationapp.ui.entrant.WonBooking.UserWonBookingScreen
@@ -35,6 +42,7 @@ import com.example.campsitereservationapp.ui.entrant.WonSelection.UserWonSelecti
 import com.example.campsitereservationapp.ui.owner.CampsiteRegister.OwnerCampDetailsScreen
 import com.example.campsitereservationapp.ui.owner.OwnerHomeScreen
 import com.example.campsitereservationapp.ui.owner.CampsiteList.OwnerListingsScreen
+import com.example.campsitereservationapp.ui.owner.Lotterylist.OwnerLotteryInvitationsScreen
 import com.example.campsitereservationapp.ui.owner.Lotterylist.OwnerLotteryListScreen
 import com.example.campsitereservationapp.ui.owner.WaitList.OwnerWaitlistScreen
 import com.example.campsitereservationapp.utils.getDeviceId
@@ -147,7 +155,7 @@ fun CampsiteReservationApp() {
                     navController.navigate("userReservations")
                 },
                 onNotifications = {
-                    //navController.navigate("userNotifications")
+                    navController.navigate("userNotifications")
                 },
                 onProfile = {
                     navController.navigate("userProfile")
@@ -220,9 +228,6 @@ fun CampsiteReservationApp() {
                 onBack  = {
                     navController.navigate("userHome")
                 },
-                onToLotteries = {
-                    navController.navigate("userLotteries")
-                },
                 onOpenReservation = { reservationId ->
                     navController.navigate("userReservationDetails/$reservationId")
                 }
@@ -257,9 +262,6 @@ fun CampsiteReservationApp() {
                 onToBooking = { lotteryId ->
                     navController.navigate("userWonSelection/$lotteryId")
                 },
-                onToReservations = {
-                    navController.navigate("userReservations")
-                }
             )
         }
 
@@ -308,6 +310,25 @@ fun CampsiteReservationApp() {
             )
         }
 
+        // User Notifications
+        composable(
+            route = "userNotifications"
+        ){
+            UserNotificationsScreen(
+                profileId = deviceId,
+                onBack = { navController.navigate("userHome") },
+                onOpenNotif= {notifType, reservationId, lotteryId ->
+                    // notification types: wonLottery, lostLottery, reserveConfirm, reserveCancel, ownerNotif
+                    if (notifType == "wonLottery" && lotteryId != ""){
+                        navController.navigate("userWonSelection/$lotteryId")
+                    }
+                    else if((notifType == "reserveConfirm" || notifType == "reserveCancel") && reservationId != ""){
+                        navController.navigate("userReservationDetails/$reservationId")
+                    }
+                },
+            )
+        }
+
 
         // ------------------------ Owner ------------------------ //
 
@@ -326,7 +347,7 @@ fun CampsiteReservationApp() {
                     navController.navigate("ownerListings")
                 },
                 onNotificationHistory = {
-                    //navController.navigate("ownerNotificationHistory")
+                    navController.navigate("ownerNotifLog")
                 },
                 onProfile = {
                     //navController.navigate("ownerProfile")
@@ -373,6 +394,20 @@ fun CampsiteReservationApp() {
                 },
                 onViewResults = { lotteryId ->
                     //navController.navigate("lotteryResults/$lotteryId")
+                },
+                onViewInvitations = {
+                    navController.navigate("ownerLotteryInvitations")
+                }
+            )
+        }
+
+        composable(
+            route = "ownerLotteryInvitations"
+        ){
+            OwnerLotteryInvitationsScreen(
+                ownerId = OWNER_ID,
+                onBack = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -467,13 +502,40 @@ fun CampsiteReservationApp() {
         composable(
             route = "ownerWaitlist/{lotteryId}"
         ){ entry ->
+            val lotteryId = entry.arguments?.getString("lotteryId").orEmpty()
             OwnerWaitlistScreen(
-                lotteryID = entry.arguments?.getString("lotteryId").orEmpty()
-                ,
+                lotteryID = lotteryId,
                 onBack = {
                     navController.popBackStack()
                 },
-                onSendNotification = { /* TODO */},
+                onSendNotification = { navController.navigate("ownerSendNotif/$lotteryId")},
+            )
+        }
+
+        composable(
+            route = "ownerNotifLog"
+        ){
+            OwnerNotifLogScreen(
+                profileId = OWNER_ID,
+                onBack = {
+                    navController.navigate("ownerHome")
+                },
+                onOpenNotif = { lotteryId ->
+                    navController.navigate( "ownerSendNotif/$lotteryId")
+                }
+            )
+
+        }
+
+        composable(
+            route = "ownerSendNotif/{lotteryId}"
+        ){ entry ->
+            OwnerSendNotificationScreen(
+                profileId = OWNER_ID,
+                lotteryId = entry.arguments?.getString("lotteryId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
 
@@ -493,13 +555,13 @@ fun CampsiteReservationApp() {
                         navController.popBackStack()
                     },
                     onManageCampsites = {
-                        //navController.navigate("adminCampsites")
+                        navController.navigate("adminBrowseCampsites")
                     },
                     onManageProfiles = {
-                        //navController.navigate("adminProfiles")
+                        navController.navigate("adminBrowseProfiles")
                     },
                     onNotificationLogs = {
-                        //navController.navigate("adminNotificationLogs")
+                        navController.navigate("adminNotificationLogs")
                     },
                     onMessageLogs = {
                         //navController.navigate("adminMessageLogs")
@@ -516,5 +578,53 @@ fun CampsiteReservationApp() {
                 )
             }
         }
+
+        composable(
+            route = "adminBrowseCampsites"
+        ){
+            AdminBrowseCampsitesScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onImages = {navController.navigate("adminBrowseCampsiteImage/$it")}
+            )
+        }
+
+        composable(
+            route = "adminBrowseCampsiteImage/{listingId}",
+            arguments = listOf(
+                navArgument("listingId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { entry ->
+            CampsiteImagesScreen(
+                listingID = entry.arguments?.getString("listingId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable(
+            route = "adminBrowseProfiles"
+        ){
+            AdminBrowseProfilesScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = "adminNotificationLogs"
+        ){
+            AdminNotificationLogsScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
     }
 }
+
