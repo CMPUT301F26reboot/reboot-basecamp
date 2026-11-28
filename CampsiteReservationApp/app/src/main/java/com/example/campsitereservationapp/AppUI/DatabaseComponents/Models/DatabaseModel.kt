@@ -5,7 +5,10 @@ package com.example.campsitereservationapp.AppUI.DatabaseComponents.Models
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.*
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Chat
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
@@ -33,7 +36,8 @@ open class DatabaseModel :ViewModel() {
     protected var _listings = mutableStateListOf<Listing>()
     protected var _lotteries = mutableStateListOf<Lottery>()
     protected var _profiles = mutableStateListOf<Profile>()
-    protected var _reservations = mutableStateListOf<Reservation>()
+    var _reservations = mutableStateListOf<Reservation>()
+    protected var _notifications = mutableStateListOf<Notifications>()
     protected var _chats = mutableStateListOf<Chat>()
     protected var _messages = mutableStateListOf<Message>()
 
