@@ -19,6 +19,7 @@ import com.example.campsitereservationapp.qrcode.CampsiteQrLink
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminAccessViewModel
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminGate
 import com.example.campsitereservationapp.ui.Admin.AdminHomeScreen
+import com.example.campsitereservationapp.ui.Admin.AdminMessage.AdminMessageLogScreen
 import com.example.campsitereservationapp.ui.owner.Notifications.OwnerNotifLogScreen
 import com.example.campsitereservationapp.ui.owner.Notifications.OwnerSendNotificationScreen
 import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsitesScreen
@@ -591,7 +592,7 @@ fun CampsiteReservationApp() {
                         navController.navigate("adminNotificationLogs")
                     },
                     onMessageLogs = {
-                        //navController.navigate("adminMessageLogs")
+                        navController.navigate("adminMessageLogs")
                     },
                     onUserRoleSwitch = {
                         navController.navigate("userHome")
@@ -647,6 +648,16 @@ fun CampsiteReservationApp() {
             route = "adminNotificationLogs"
         ){
             AdminNotificationLogsScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = "adminMessageLogs"
+        ){
+            AdminMessageLogScreen(
                 onBack = {
                     navController.popBackStack()
                 }
