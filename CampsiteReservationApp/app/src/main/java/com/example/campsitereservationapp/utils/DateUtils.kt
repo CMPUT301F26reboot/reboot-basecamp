@@ -23,7 +23,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** The time zone the whole app works in: Alberta time, a fixed UTC-6 with no daylight saving. */
+/** The time zone the whole app works in: Alberta time */
 val APP_TIME_ZONE: TimeZone = TimeZone.getTimeZone("GMT-06:00")
 
 /** A Calendar set to [APP_TIME_ZONE] and the current time. Use instead of Calendar.getInstance(). */

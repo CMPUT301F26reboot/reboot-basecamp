@@ -24,6 +24,8 @@ import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCa
 import com.example.campsitereservationapp.ui.Admin.BrowseProfile.AdminBrowseProfilesScreen
 import com.example.campsitereservationapp.ui.Admin.CampsiteImages.CampsiteImagesScreen
 import com.example.campsitereservationapp.ui.Admin.Notifications.AdminNotificationLogsScreen
+import com.example.campsitereservationapp.ui.MessageScreen
+import com.example.campsitereservationapp.ui.owner.Reservations.OwnerReservationDetailsScreen
 import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerCampsiteDetailsScreen
 import com.example.campsitereservationapp.ui.owner.OwnerLotteryCreationScreen
 import com.example.campsitereservationapp.ui.TempNavigationScreen
@@ -492,7 +494,43 @@ fun CampsiteReservationApp() {
                 onBack = {
                     navController.popBackStack()
                 },
-                onOpenReservation = {}
+                onOpenReservation = {reservation ->
+                    navController.navigate("ownerReservationDetails/${reservation.id}")
+                }
+            )
+        }
+        composable(
+            route = "ownerReservationDetails/{reservationId}",
+            arguments = listOf(
+                navArgument("reservationId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { entry ->
+            OwnerReservationDetailsScreen(
+                reservationId = entry.arguments?.getString("reservationId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                },
+                onMessageGuest = { guestId ->
+                    navController.navigate("ownerChat/$guestId")
+                }
+            )
+        }
+        composable(
+            route = "ownerChat/{guestId}",
+            arguments = listOf(
+                navArgument("guestId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { entry ->
+            MessageScreen(
+                yourID = OWNER_ID,
+                otherID = entry.arguments?.getString("guestId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                }
             )
         }
 

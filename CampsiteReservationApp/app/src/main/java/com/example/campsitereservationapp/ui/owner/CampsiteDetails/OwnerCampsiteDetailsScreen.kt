@@ -4,15 +4,8 @@
  * Role: View layer for an owner inspecting one of their
  * campsites. It shows the campsite header and details, a calendar of reserved nights,
  * and a filterable list of the campsite's reservations. All data and filtering come
- * from OwnerReservationsViewModel. Navigation is left to the caller through
+ * from OwnerCampsiteDetailsViewModel. Navigation is left to the caller through
  * callbacks, so the screen holds no navigation logic.
- *
- * Outstanding issues:
- *  - Screen descriptions page shows that the reservations row should show
- *    the number of guests but no implementation to input number of guests for reservation
- *  - I have also noticed that the dates on the screen is 1 day later than it is shown
- *    in the Firestore, but I think that is due to us changing how we
- *    implement the dates and timezones
  */
 
 package com.example.campsitereservationapp.ui.owner.CampsiteDetails
@@ -44,9 +37,7 @@ import com.example.campsitereservationapp.ui.owner.CampsiteRegister.SectionHeade
 import com.example.campsitereservationapp.utils.APP_TIME_ZONE
 import com.example.campsitereservationapp.utils.appDateFormat
 import com.example.campsitereservationapp.utils.decodeBase64Image
-import java.text.SimpleDateFormat
 import java.time.YearMonth
-import java.util.Locale
 
 /**
  * Owner details page for a single campsite. (US 02.01.04, US 02.06.01)
@@ -66,7 +57,7 @@ fun OwnerCampsiteDetailsScreen(
     listingId: String,
     onBack: () -> Unit,
     onOpenReservation: (Reservation) -> Unit,
-    viewModel: OwnerReservationsViewModel = viewModel()
+    viewModel: OwnerCampsiteDetailsViewModel = viewModel()
 ) {
     val listing = viewModel.getListing(listingId)
     val reservations = viewModel.getFilteredReservations(listingId)
@@ -305,6 +296,7 @@ fun CampsiteDetailsCard(listing: Listing) {
  * @param reservation the reservation to show.
  * @param guestName display name of the guest who booked it.
  * @param onClick called when the row is tapped.
+ * @param cancelled true if the reservation was cancelled.
  */
 @Composable
 private fun ReservationRow(
