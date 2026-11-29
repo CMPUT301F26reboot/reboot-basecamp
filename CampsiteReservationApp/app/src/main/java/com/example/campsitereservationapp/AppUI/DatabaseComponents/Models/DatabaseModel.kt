@@ -12,6 +12,7 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lot
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Review
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
@@ -33,6 +34,8 @@ open class DatabaseModel :ViewModel() {
     protected var adminsRef = db.collection("Admins")
     protected var messagesRef = db.collection("Messages")
 
+    protected var reviewsRef = db.collection("Reviews")
+
     //Every local copy of each collection
     protected var _listings = mutableStateListOf<Listing>()
     var _lotteries = mutableStateListOf<Lottery>()
@@ -41,6 +44,7 @@ open class DatabaseModel :ViewModel() {
     protected var _notifications = mutableStateListOf<Notifications>()
     protected var _chats = mutableStateListOf<Chat>()
     protected var _messages = mutableStateListOf<Message>()
+    protected var _reviews = mutableStateListOf<Review>()
 
 
 
@@ -143,6 +147,19 @@ open class DatabaseModel :ViewModel() {
                 val message = document.toObject(Message::class.java)
                 if(message != null){
                     _messages.add(message)
+                }
+            }
+        }
+        reviewsRef.addSnapshotListener{ snapshot, error ->
+            if(error != null){
+                return@addSnapshotListener
+            }
+
+            _reviews.clear()
+            snapshot?.documents?.forEach{document ->
+                val review = document.toObject(Review::class.java)
+                if(review != null){
+                    _reviews.add(review)
                 }
             }
         }
