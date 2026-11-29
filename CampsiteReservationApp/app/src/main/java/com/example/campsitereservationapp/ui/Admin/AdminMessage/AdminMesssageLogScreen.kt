@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import com.example.campsitereservationapp.ui.theme.*
 
@@ -122,6 +123,8 @@ fun messageCard(
             }
 
             Text(modifier = Modifier.fillMaxWidth().padding(5.dp), text = message.timestamp.toDate().toString())
+
+            Text("Message: " + message.text, modifier = Modifier.padding(5.dp))
 
             // the message text isn't shown here; tapping opens the whole conversation
             Text(
