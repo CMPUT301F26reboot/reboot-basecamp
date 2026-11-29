@@ -116,9 +116,9 @@ fun messageCard(
             Row(
                 Modifier.fillMaxWidth().padding(5.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)){
-                Text(vm.label(message.senderID, message.receiverID))
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "To Arrow")
-                Text(vm.label(message.receiverID, message.senderID))
+                Text(vm.label(message.senderID, message.receiverID), modifier = Modifier.fillMaxWidth(0.45f))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "To Arrow", modifier = Modifier.fillMaxWidth(0.1818f))
+                Text(vm.label(message.receiverID, message.senderID), Modifier.fillMaxWidth())
             }
 
             Text(modifier = Modifier.fillMaxWidth().padding(5.dp), text = message.timestamp.toDate().toString())
