@@ -34,6 +34,7 @@ fun MessageScreen(
     yourID: String,
     otherID: String,
     onBack: () -> Unit,
+    canMessage: Boolean = true,
     vm: MessageScreenViewModel = viewModel()
 ){
     var listState = rememberLazyListState()
@@ -67,7 +68,7 @@ fun MessageScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
 
-            Text(vm.getName(otherID), fontSize = 24.sp)
+            Text("To ${vm.getName(otherID)}", fontSize = 24.sp)
         }
 
 
@@ -84,25 +85,27 @@ fun MessageScreen(
                     otherMessage(message)
             }
         }
-
-        Row(modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight(0.1f),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)){
-            TextField(
-                value = nextText,
-                onValueChange = {nextText = it},
-                modifier = Modifier.fillMaxWidth(0.7f)
-            )
-            Button(onClick = {
-                vm.sendMessage(yourID, otherID, nextText)
-                nextText = ""
-            },
-                modifier = Modifier.fillMaxWidth()
-            ){
-                Text("Send")
+        if(canMessage){
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.1f),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)){
+                TextField(
+                    value = nextText,
+                    onValueChange = {nextText = it},
+                    modifier = Modifier.fillMaxWidth(0.7f)
+                )
+                Button(onClick = {
+                    vm.sendMessage(yourID, otherID, nextText)
+                    nextText = ""
+                },
+                    modifier = Modifier.fillMaxWidth()
+                ){
+                    Text("Send")
+                }
             }
         }
+
     }
 }
 

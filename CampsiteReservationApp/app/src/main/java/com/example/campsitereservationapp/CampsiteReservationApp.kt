@@ -697,6 +697,30 @@ fun CampsiteReservationApp() {
             AdminMessageLogScreen(
                 onBack = {
                     navController.popBackStack()
+                },
+                onConvo = { yourID, otherID ->
+                    navController.navigate(route = "adminMessage/$yourID/$otherID")
+                }
+            )
+        }
+
+        composable(
+            route = "adminMessage/{yourID}/{otherID}",
+            arguments = listOf(
+                navArgument("yourID") {
+                    type = NavType.StringType
+                },
+                navArgument("otherID") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            MessageScreen(
+                yourID = entry.arguments?.getString("yourID").orEmpty(),
+                otherID = entry.arguments?.getString("otherID").orEmpty(),
+                canMessage = false,
+                onBack = {
+                    navController.popBackStack()
                 }
             )
         }

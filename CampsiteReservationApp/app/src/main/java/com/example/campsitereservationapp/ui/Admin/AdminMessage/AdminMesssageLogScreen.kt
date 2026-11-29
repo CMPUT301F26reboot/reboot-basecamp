@@ -42,6 +42,7 @@ import com.example.campsitereservationapp.ui.theme.*
 @Composable
 fun AdminMessageLogScreen(
     onBack: () -> Unit,
+    onConvo: (String, String) -> Unit,
     vm: AdminMessageLogViewModel = viewModel()
 ){
     LaunchedEffect(Unit) {
@@ -82,7 +83,7 @@ fun AdminMessageLogScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
             items(vm.messages){ message ->
-                messageCard(message, vm)
+                messageCard(message, onConvo, vm)
             }
         }
     }
@@ -91,11 +92,13 @@ fun AdminMessageLogScreen(
 @Composable
 fun messageCard(
     message: Message,
+    onConvo: (String, String) -> Unit,
     vm: AdminMessageLogViewModel
 ){
     OutlinedCard(
         modifier = Modifier.fillMaxWidth().padding(5.dp),
-        border = BorderStroke(2.dp, Gray500)
+        border = BorderStroke(2.dp, Gray500),
+        onClick = {onConvo(message.senderID, message.receiverID)}
     ){
         Column(
             modifier = Modifier.fillMaxSize(),
