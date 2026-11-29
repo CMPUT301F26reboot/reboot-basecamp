@@ -32,8 +32,8 @@ class ProfileCreatingViewModelTest {
         val profiles: List<Profile> get() = _profiles
         fun save(profile: Profile, onSuccess: () -> Unit, onFailure: () -> Unit) =
             saveProfile(profile, onSuccess, onFailure)
-        fun exists(deviceId: String, onResult: (Boolean) -> Unit) =
-            profileExists(deviceId, onResult)
+        fun findRole(deviceId: String, onResult: (String?) -> Unit) =
+            findProfileRole(deviceId, onResult)
     }
 
     private val deviceId = "device-7f3a91c2"
@@ -103,15 +103,42 @@ class ProfileCreatingViewModelTest {
         assertEquals(role, retrieved.role)
     }
 
-    @Test
-    fun profileExists_savedDevice_returnsTrue() {
+    /** Looks up this device's role, with Firestore answering with [snapshot]. */
+    private fun findRoleWith(snapshot: DocumentSnapshot): String? {
         val read = MockTask<DocumentSnapshot>()
         every { document.get() } returns read.task
-        var found: Boolean? = null
+        var found: String? = "not called"
 
-        viewModel.exists(deviceId) { found = it }
-        read.succeed(mockk { every { exists() } returns true })
+        viewModel.findRole(deviceId) { found = it }
+        read.succeed(snapshot)
+        return found
+    }
 
-        assertEquals(true, found)
+    @Test
+    fun findProfileRole_savedOwner_returnsOwner() {
+        val owner = mockk<DocumentSnapshot> {
+            every { exists() } returns true
+            every { getString("role") } returns Profile.ROLE_OWNER
+        }
+
+        assertEquals(Profile.ROLE_OWNER, findRoleWith(owner))
+    }
+
+    @Test
+    fun findProfileRole_profileWithoutRole_returnsEntrant() {
+        // profiles saved before roles existed have no role and count as entrants
+        val oldProfile = mockk<DocumentSnapshot> {
+            every { exists() } returns true
+            every { getString("role") } returns ""
+        }
+
+        assertEquals(Profile.ROLE_ENTRANT, findRoleWith(oldProfile))
+    }
+
+    @Test
+    fun findProfileRole_noProfile_returnsNull() {
+        val missing = mockk<DocumentSnapshot> { every { exists() } returns false }
+
+        assertEquals(null, findRoleWith(missing))
     }
 }

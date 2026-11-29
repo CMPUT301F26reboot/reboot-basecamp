@@ -44,7 +44,7 @@ class MessageScreenViewModel: DatabaseModel() {
             .get()
             .addOnSuccessListener { snapshot ->
                 val profile = snapshot.toObject(Profile::class.java)
-                if(profile != null && profile.role == "Owner"){
+                if(profile != null && profile.role == Profile.ROLE_OWNER){
                     ownerID = yourID
                     entrantID = otherID
                 }
