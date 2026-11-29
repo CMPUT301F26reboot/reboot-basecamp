@@ -166,7 +166,6 @@ fun OwnerSendNotificationContent(
                     displayButtons = false,
                     onViewEntrants = { },
                     onEdit = { },
-                    onViewResults = { },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }

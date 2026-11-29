@@ -55,6 +55,8 @@ import java.util.Date
  * @param onSelection called with each day the user taps. [nextDateRange] turns taps into a range.
  * @param removedDates OPTIONAL - list of dates that aren't available for selection (default: dates before
  * current aren't available)
+ * @param enabled OPTIONAL - false keeps the calendar from opening (default: true)
+ * @param disabledText OPTIONAL - shown in the input instead of "Select dates" while it is disabled
  */
 @Composable
 fun InputDateScreenComponent(
@@ -65,7 +67,8 @@ fun InputDateScreenComponent(
     removedDates: List<Date>? = null,
     onSelection: (Date) -> Unit,
     modifier: Modifier,
-
+    enabled: Boolean = true,
+    disabledText: String? = null,
     ){
     var showCalendar by rememberSaveable { mutableStateOf(false) }
 
@@ -91,6 +94,7 @@ fun InputDateScreenComponent(
 
             Surface(
                 onClick = { showCalendar = true },
+                enabled = enabled,
                 shape = MaterialTheme.shapes.medium,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
@@ -102,9 +106,13 @@ fun InputDateScreenComponent(
                         .padding(horizontal = 12.dp)
                 ) {
                     Text(
-                        text = if (dates.isEmpty()) "Select dates" else formatDateRange(dates),
+                        text = when {
+                            !enabled && disabledText != null -> disabledText
+                            dates.isEmpty() -> "Select dates"
+                            else -> formatDateRange(dates)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (dates.isEmpty()) {
+                        color = if (dates.isEmpty() || !enabled) {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         } else {
                             MaterialTheme.colorScheme.onSurface
@@ -150,7 +158,7 @@ fun InputDateScreenComponent(
         }
     }
 
-    if (showCalendar) {
+    if (showCalendar && enabled) {
         DateRangeCalendarDialog(
             dates = dates,
             onSelection = onSelection,
