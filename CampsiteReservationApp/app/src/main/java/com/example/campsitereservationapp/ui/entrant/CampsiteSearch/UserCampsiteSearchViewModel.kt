@@ -71,7 +71,7 @@ class UserCampsiteSearchViewModel: ListingViewModel() {
     private fun meetsLocationRequirements(location: String, listing: Listing): Boolean{
         if(location.isEmpty())
             return true
-        return (listing.address.contains(location))
+        return (listing.address.contains(location, ignoreCase = true))
     }
 
     /**
