@@ -1,10 +1,11 @@
+/* File to test OwnerCampsiteDetailsViewModel */
 package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
-import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerReservationsViewModel
+import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerCampsiteDetailsViewModel
 import com.example.campsitereservationapp.utils.toDayOnly
 import java.util.Date
 import org.junit.After
@@ -13,13 +14,13 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-/** Mock tests for [OwnerReservationsViewModel] functions such as: finding a campsite,
+/** Mock tests for [OwnerCampsiteDetailsViewModel] functions such as: finding a campsite,
  * filtering its reservations, collecting its reserved nights, counting bookings,
  * and naming guests
  */
 
 // mainly based off of UserReservationsViewModelTest
-class OwnerReservationsViewModelTest {
+class OwnerCampsiteDetailsViewModelTest {
 
     private val campsiteId = "listing-two-jack"
     private val entrantId = "entrant-device-a81c4e07"
@@ -45,12 +46,12 @@ class OwnerReservationsViewModelTest {
         .apply { id = "reservation-no-dates" }
 
     private val firestore = MockFirestore()
-    private lateinit var viewModel: OwnerReservationsViewModel
+    private lateinit var viewModel: OwnerCampsiteDetailsViewModel
 
     @Before
     fun setUp() {
         firestore.install()
-        viewModel = OwnerReservationsViewModel()
+        viewModel = OwnerCampsiteDetailsViewModel()
         firestore.deliver("Listings", Listing::class.java, listOf(twoJack))
         firestore.deliver("Profiles", Profile::class.java, listOf(guest))
         firestore.deliver("Reservations", Reservation::class.java, listOf(upcoming, endsToday, past, cancelled, otherCampsite, noDates))

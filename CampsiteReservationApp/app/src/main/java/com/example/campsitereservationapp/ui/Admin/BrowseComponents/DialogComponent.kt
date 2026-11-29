@@ -55,19 +55,21 @@ fun DeleteDialog(
  * @param name name of the item, shown in the message; blank to leave it out.
  * @param onConfirm called when the admin taps "Delete".
  * @param onDismiss called when the admin taps "Cancel" or closes the dialog.
+ * @param warning extra text added after the message, e.g. what else gets deleted; blank to leave it out.
  */
 @Composable
 fun ConfirmDeleteDialog(
     deletedType: String,
     name: String,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    warning: String = ""
 ) {
     val target = if (name.isBlank()) "this ${deletedType.lowercase()}" else "\"$name\""
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Delete $deletedType?") },
-        text = { Text("Are you sure you want to delete $target? This can't be undone.") },
+        text = { Text("Are you sure you want to delete $target? This can't be undone. $warning".trim()) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text("Delete", color = DeleteRed, fontWeight = FontWeight.Bold)
