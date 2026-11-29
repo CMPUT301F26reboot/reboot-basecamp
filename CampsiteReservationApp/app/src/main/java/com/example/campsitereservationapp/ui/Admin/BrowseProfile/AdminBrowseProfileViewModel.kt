@@ -1,6 +1,9 @@
 package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsiteViewModel
@@ -26,9 +29,23 @@ class AdminBrowseProfileViewModel(
     val profileCount: Int
         get() = _profiles.size
 
+    /** True when only campsite owner profiles are shown (the Owners tab). */
+    var ownersOnly by mutableStateOf(false)
+        private set
+
     /** Runs the last search again, e.g. once profiles have loaded from Firestore. */
     fun refreshSearch() {
         profileSearch(lastKeyword)
+    }
+
+    /**
+     * Switches between showing every profile and only campsite owners.
+     *
+     * @param enabled true to show only owners, false to show everyone.
+     */
+    fun showOwnersOnly(enabled: Boolean) {
+        ownersOnly = enabled
+        refreshSearch()
     }
 
     /**
@@ -40,7 +57,7 @@ class AdminBrowseProfileViewModel(
         lastKeyword = keyword
         _searchResults.clear()
         for (profile in _profiles){
-            if(meetsKeywordRequirements(keyword, profile))
+            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || profile.role == "Owner"))
             {
                 _searchResults.add(profile)
             }
