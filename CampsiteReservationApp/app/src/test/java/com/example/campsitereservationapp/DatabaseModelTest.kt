@@ -12,6 +12,7 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lot
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Review
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.GeoPoint
@@ -32,6 +33,7 @@ class DatabaseModelTest {
         val profiles: List<Profile> get() = _profiles
         val chats: List<Chat> get() = _chats
         val messages: List<Message> get() = _messages
+        val reviews: List<Review> get() = _reviews
     }
 
     private val firestore = MockFirestore()
@@ -141,5 +143,22 @@ class DatabaseModelTest {
         firestore.deliver("Messages", Message::class.java, listOf(message))
 
         assertEquals(listOf(message), model.messages)
+    }
+
+    @Test
+    fun reviews_deliveredReviewsAreRetrieved() {
+        val review = Review(
+            listingId = "listing-two-jack",
+            reservationId = "reservation-1",
+            entrantId = "device-7f3a91c2",
+            entrantName = "Alex Chen",
+            rating = 5,
+            text = "Great spot by the lake.",
+            timestamp = day(2027, 7, 11)
+        ).apply { id = "reservation-1" }
+
+        firestore.deliver("Reviews", Review::class.java, listOf(review))
+
+        assertEquals(listOf(review), model.reviews)
     }
 }

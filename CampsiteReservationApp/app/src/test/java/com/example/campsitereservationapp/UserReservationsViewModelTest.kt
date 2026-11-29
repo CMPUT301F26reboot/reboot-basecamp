@@ -25,7 +25,7 @@ import org.junit.Test
 
 /**
  * Mock tests for [UserReservationsViewModel] and the [com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationsViewModel]
- * it extends: listing an entrant's reservations (US 01.06.01), cancelling (US 01.07.01) and rating a stay.
+ * it extends: listing an entrant's reservations (US 01.06.01), and cancelling (US 01.07.01).
  */
 class UserReservationsViewModelTest {
 
@@ -122,21 +122,5 @@ class UserReservationsViewModelTest {
         viewModel.cancelReservation("reservation-upcoming")
 
         verify(exactly = 1) { doc.update("status", "cancelled") }
-    }
-
-    @Test
-    fun submitReview_shouldMarkRatedThenUpdateCampsiteAverage() {
-        val markRated = MockTask<Void>()
-        val reservation = reservationDoc("reservation-past")
-        every { reservation.update("rated", true) } returns markRated.task
-        val listingDoc = mockk<DocumentReference>(relaxed = true)
-        every { firestore.collection("Listings").document("listing-two-jack") } returns listingDoc
-        viewModel.onLeaveReviewClicked("reservation-past")
-
-        viewModel.submitReview(5)
-        markRated.succeed(null)
-
-        // (4.7 * 23 + 5) / 24 = 4.7125, rounded to one decimal place = 4.7
-        verify { listingDoc.update("rating", 4.7, "numOfReviews", 24) }
     }
 }
