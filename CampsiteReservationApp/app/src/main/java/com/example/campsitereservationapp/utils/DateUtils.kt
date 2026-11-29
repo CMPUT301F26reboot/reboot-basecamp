@@ -19,7 +19,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** The time zone the whole app works in: Alberta time */
-val APP_TIME_ZONE: TimeZone = TimeZone.getTimeZone("America/Edmonton")
+val APP_TIME_ZONE: TimeZone = TimeZone.getTimeZone("GMT-06:00")
 
 /** A Calendar set to [APP_TIME_ZONE] and the current time. Use instead of Calendar.getInstance(). */
 fun appCalendar(): Calendar = Calendar.getInstance(APP_TIME_ZONE)

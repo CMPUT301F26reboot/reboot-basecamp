@@ -1,14 +1,11 @@
 /*
- * OwnerReservationsViewModel.kt
+ * OwnerCampsiteDetailsViewModel.kt
  *
  * Role: ViewModel (MVVM) behind OwnerCampsiteDetailsScreen. It extends the shared
  * ReservationsViewModel (which holds the Firestore-backed lists and the selected
- * ReservationFilter) and adds the owner-specific queries the details screen needs:
+ * ReservationFilter) and adds the owner-specific queries the screen needs:
  * look up one campsite, list/filter its reservations, count its bookings, collect its
- * booked nights, and resolve a guest's display name.
- *
- * Outstanding issues:
- *
+ * booked nights, and find a guests name.
  */
 
 
@@ -31,7 +28,7 @@ import java.util.Date
  * changed with 'onFilterSelected', only [getFilteredReservations] depends on it.
  */
 
-class OwnerReservationsViewModel : ReservationsViewModel() {
+class OwnerCampsiteDetailsViewModel : ReservationsViewModel() {
 
     /**
      * Finds a campsite by id.
