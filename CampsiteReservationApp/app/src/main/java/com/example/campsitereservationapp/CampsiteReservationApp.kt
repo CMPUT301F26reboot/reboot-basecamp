@@ -39,6 +39,7 @@ import com.example.campsitereservationapp.ui.entrant.CurrentLotteries.UserCurren
 import com.example.campsitereservationapp.ui.entrant.Notifications.UserNotificationsScreen
 import com.example.campsitereservationapp.ui.entrant.ReservationDetails.ReservationDetailScreen
 import com.example.campsitereservationapp.ui.entrant.Reservations.UserReservationsScreen
+import com.example.campsitereservationapp.ui.entrant.Reviews.UserReviewsScreen
 import com.example.campsitereservationapp.ui.entrant.WonBooking.UserWonBookingScreen
 import com.example.campsitereservationapp.ui.entrant.WonSelection.UserWonSelectionScreen
 import com.example.campsitereservationapp.ui.owner.CampsiteRegister.OwnerCampDetailsScreen
@@ -232,6 +233,9 @@ fun CampsiteReservationApp() {
                 },
                 onOpenReservation = { reservationId ->
                     navController.navigate("userReservationDetails/$reservationId")
+                },
+                onLeaveReview = { reservationId ->
+                    navController.navigate("userReview/$reservationId")
                 }
             )
         }
@@ -246,6 +250,21 @@ fun CampsiteReservationApp() {
 
         ){ entry ->
             ReservationDetailScreen(
+                reservationId = entry.arguments?.getString("reservationId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable(
+            route = "userReview/{reservationId}",
+            arguments = listOf(
+                navArgument("reservationId") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            UserReviewsScreen(
                 reservationId = entry.arguments?.getString("reservationId").orEmpty(),
                 onBack = {
                     navController.popBackStack()

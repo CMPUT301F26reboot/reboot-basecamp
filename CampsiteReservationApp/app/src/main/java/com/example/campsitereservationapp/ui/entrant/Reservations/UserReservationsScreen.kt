@@ -6,7 +6,6 @@ package com.example.campsitereservationapp.ui.entrant.Reservations
 import com.example.campsitereservationapp.utils.endOfDay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -43,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
@@ -51,7 +48,7 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Res
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
 import java.util.Date
 import com.example.campsitereservationapp.ui.theme.PillShape
-import androidx.compose.foundation.shape.ZeroCornerSize
+import com.example.campsitereservationapp.ui.theme.Emerald40
 
 
 /**
@@ -75,6 +72,7 @@ fun UserReservationsScreen(
     profileId: String,
     onBack: () -> Unit,
     onOpenReservation: (reservationId: String) -> Unit = {},
+    onLeaveReview: (reservationId: String) -> Unit = {},
     viewModel: UserReservationsViewModel = viewModel()
 ){
     val rows = viewModel.filteredReservations(profileId)
@@ -85,19 +83,13 @@ fun UserReservationsScreen(
         rows = rows,
         isCancelling = viewModel.isCancelling,
         pendingCancelId = viewModel.pendingCancelId,
-        reviewingReservationId = viewModel.reviewingReservationId,
-        reviewRating = viewModel.reviewRating,
         onFilterChange = viewModel::onFilterSelected,
         onBack = onBack,
         onOpen = onOpenReservation,
         onCancel = viewModel::onCancelClicked, //  Opens dialog
         onDismissCancel = viewModel::dismissCancelDialog, // Closes dialog
         onConfirmCancel = viewModel::confirmCancel,
-        onLeaveReview = viewModel::onLeaveReviewClicked,
-        onDismissReview = viewModel::dismissReviewSheet,
-        onRatingChanged = viewModel::onRatingChanged,
-        onSubmitReview = viewModel::submitReview,
-
+        onLeaveReview = onLeaveReview
 
     )
 }
@@ -110,9 +102,6 @@ fun UserReservationsScreen(
  *   the listing was deleted.
  * @param pendingCancelId which reservation we're asking the user to confirm cancelling,
  *   or null if the dialog is closed.
- * @param reviewingReservationId which reservation the review dialog is for, or null if
- *   the dialog is closed.
- * @param reviewRating how many stars are currently selected (0 means nothing picked).
 */
 @Composable
 fun UserReservationContent(
@@ -120,18 +109,13 @@ fun UserReservationContent(
     rows: List<Pair<Reservation, Listing?>>,
     isCancelling: Boolean,
     pendingCancelId: String?,
-    reviewingReservationId: String?,
-    reviewRating: Int,
     onFilterChange: (ReservationFilter) -> Unit,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
     onCancel: (Reservation) -> Unit,
     onDismissCancel: () -> Unit,
     onConfirmCancel: () -> Unit,
-    onLeaveReview: (String) -> Unit,
-    onDismissReview: () -> Unit,
-    onRatingChanged: (Int) -> Unit,
-    onSubmitReview: (Int) -> Unit,
+    onLeaveReview: (String) -> Unit
     ) {
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -276,38 +260,6 @@ fun UserReservationContent(
             }
         )
     }
-    // --- review sheet thing ---
-    if (reviewingReservationId != null) {
-        Dialog(
-            onDismissRequest = onDismissReview
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    //.background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)) // Dim background
-                    .clickable { onDismissReview() }, // Click outside to close
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = false) {}, // Prevent clicks passing through
-                    shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
-                    color = MaterialTheme.colorScheme.surface
-                ) {
-                    val reservation = rows.firstOrNull { it.first.id == reviewingReservationId }
-                    val campsiteName = reservation?.second?.name ?: "this campsite"
-
-                    ReviewSheetContent(
-                        campsiteName = campsiteName,
-                        rating = reviewRating,
-                        onRatingChange = onRatingChanged,
-                        onSubmit = onSubmitReview
-                    )
-                }
-            }
-        }
-    }
 }
 
 
@@ -400,71 +352,55 @@ private fun ReservationCard(
                         )
                     }
                 }
+            }
+            Spacer(Modifier.height(12.dp))
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+            ) {
+                if (!isPast) {
+                    OutlinedButton(
+                        onClick = onCancel,
+                        enabled = !isCancelling,
+                        contentPadding = PaddingValues(horizontal = 22.dp),
+                        border = BorderStroke(
+                            2.dp,
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
+                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer // Changes inside color
+                        )
 
-                Column(Modifier.weight(1f).align(Alignment.Bottom)) {
+                    ) {
+                        Text(
+                            "Cancel",
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
 
-                    if (!isPast) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Button(
-                                onClick = onOpen,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.onSurface,
-                                    contentColor = MaterialTheme.colorScheme.surface
-                                )
-                            ) { Text("View") }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            OutlinedButton(
-                                onClick = onCancel,
-                                enabled = !isCancelling,
-                                border = BorderStroke(
-                                    2.dp,
-                                    MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
-                                ),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer // Changes inside color
-                                )
+                OutlinedButton(
+                    onClick = onLeaveReview,
+                    contentPadding = PaddingValues(horizontal = 22.dp),) {
+                    Text("Reviews", fontWeight = FontWeight.SemiBold, color = Emerald40)
+                }
 
-
-                            ) {
-                                Text(
-                                    "Cancel",
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            if (!reservation.rated) {
-                                Button(
-                                    onClick = onLeaveReview,
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.onSurface,
-                                        contentColor = MaterialTheme.colorScheme.surface
-                                    ),
-                                    contentPadding = PaddingValues(
-                                        horizontal = 12.dp,
-                                        vertical = 8.dp
-                                    )
-                                ) {
-                                    Text("Leave a review!", fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                }
-                            }
-                        }
+                if (!isPast) {
+                    Button(
+                        onClick = onOpen,
+                        contentPadding = PaddingValues(horizontal = 22.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface,
+                            contentColor = MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        Text("Details", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
+
         }
     }
 }
@@ -473,64 +409,4 @@ private fun ReservationCard(
 private fun isPast(r: Reservation): Boolean {
     val last = r.dates.maxOrNull() ?: return false
     return last.endOfDay().before(Date())
-}
-
-/**
- * The rating dialog body: a 1–5 star picker and a Submit button.
- * Doesn't own the rating itself — it reads it from [rating] and reports taps up.
- */
-@Composable
-private fun ReviewSheetContent(
-    campsiteName: String,
-    rating: Int,
-    onRatingChange: (Int) -> Unit,
-    onSubmit: (Int) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Rate your experience",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(4.dp))
-
-        // Star Picker
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (i in 1..5) {
-                Icon(
-                    imageVector = if (i <= rating) Icons.Filled.Star else Icons.Outlined.Star,
-                    contentDescription = "Rate $i",
-                    tint = if (i <= rating) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clickable { onRatingChange(i) }
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = if (rating == 0) "Tap a star to rate" else "$rating out of 5 stars",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(Modifier.height(32.dp))
-        // submit button
-        Button(
-            onClick = { onSubmit(rating) },
-            enabled = rating > 0,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface),
-            shape = MaterialTheme.shapes.small
-        ) {
-            Text("Submit", fontWeight = FontWeight.Bold)
-        }
-    }
 }
