@@ -74,7 +74,7 @@ import androidx.compose.foundation.shape.ZeroCornerSize
 fun UserReservationsScreen(
     profileId: String,
     onBack: () -> Unit,
-    onOpenReservation: (reservationId: String) -> Unit = {},
+    onOpenReservation: (reservationId: String) -> Unit,
     viewModel: UserReservationsViewModel = viewModel()
 ){
     val rows = viewModel.filteredReservations(profileId)
@@ -97,8 +97,6 @@ fun UserReservationsScreen(
         onDismissReview = viewModel::dismissReviewSheet,
         onRatingChanged = viewModel::onRatingChanged,
         onSubmitReview = viewModel::submitReview,
-
-
     )
 }
 
