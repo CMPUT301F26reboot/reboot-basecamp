@@ -3,6 +3,7 @@ package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 import androidx.compose.runtime.mutableStateListOf
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
+import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsiteViewModel
 import com.example.campsitereservationapp.ui.Admin.BrowseComponents.notFinished
 import com.google.firebase.firestore.FieldValue
 import java.util.Date
@@ -12,6 +13,7 @@ import java.util.Date
  * UserCampsiteSearchViewModel as for how search is done
  */
 class AdminBrowseProfileViewModel(
+    val campsiteModel: AdminBrowseCampsiteViewModel = AdminBrowseCampsiteViewModel()
 ): DatabaseModel() {
 
     //access viewmodel modified variables
@@ -61,6 +63,7 @@ class AdminBrowseProfileViewModel(
                 _searchResults.remove(profile)
                 removeFromWaitlists(profile.id)
                 cancelReservations(profile.id)
+                removeListings(profile.id)
                 onSuccess()
             }
             .addOnFailureListener {
@@ -93,6 +96,19 @@ class AdminBrowseProfileViewModel(
     private fun removeFromWaitlists(profileId: String) {
         _lotteries.filter { profileId in it.waitlist }.forEach { lottery ->
             lotteriesRef.document(lottery.id).update("waitlist", FieldValue.arrayRemove(profileId))
+        }
+    }
+
+    /**
+     * Deletes every campsite the deleted profile owns, so a removed owner's campsites no longer
+     * show to entrants (US 03.07.01).
+     *
+     * @param profileId the deleted profile.
+     */
+    private fun removeListings(profileId: String) {
+        // uses the campsite delete so their lotteries and upcoming reservations get cleaned up too
+        _listings.filter { it.ownerID == profileId }.forEach { listing ->
+            campsiteModel.campsiteDelete(listing, onSuccess = {}, onFailure = {})
         }
     }
 
