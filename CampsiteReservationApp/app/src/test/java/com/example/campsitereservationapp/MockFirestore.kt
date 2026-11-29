@@ -1,4 +1,4 @@
-/*
+/* This holds the mock Firestore database to be used in testing
  * AI use:
  * - Q: How do I test ViewModels that connect to Firebase when they're created?
  *   A: Plain JUnit for the models; MockK to mock Firebase.firestore for the ViewModels.
@@ -8,6 +8,7 @@
  */
 package com.example.campsitereservationapp
 
+import com.example.campsitereservationapp.utils.appCalendar
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
@@ -37,7 +38,7 @@ class MockFirestore {
 
     /** Makes `Firebase.firestore` return the mocked database. */
     fun install() {
-        listOf("Listings", "Lotteries", "Profiles", "Reservations", "LogEntries", "Chats").forEach { name ->
+        listOf("Listings", "Lotteries", "Profiles", "Reservations", "Notifications", "Chats", "Messages").forEach { name ->
             val ref = mockk<CollectionReference>(relaxed = true)
             every { ref.addSnapshotListener(any<EventListener<QuerySnapshot>>()) } answers {
                 listeners[name] = firstArg()
@@ -86,7 +87,7 @@ class MockTask<T> {
 
 /** Midnight on the given day. [month] is 1-based. */
 fun day(year: Int, month: Int, day: Int): Date {
-    val cal = Calendar.getInstance()
+    val cal = appCalendar()
     cal.clear()
     cal.set(year, month - 1, day)
     return cal.time
@@ -94,7 +95,7 @@ fun day(year: Int, month: Int, day: Int): Date {
 
 /** A date [days] from now (negative for the past), for tests that compare against today. */
 fun daysFromNow(days: Int): Date {
-    val cal = Calendar.getInstance()
+    val cal = appCalendar()
     cal.add(Calendar.DAY_OF_YEAR, days)
     return cal.time
 }

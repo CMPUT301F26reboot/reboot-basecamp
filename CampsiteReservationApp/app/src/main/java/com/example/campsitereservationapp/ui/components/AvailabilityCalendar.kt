@@ -1,4 +1,4 @@
-/*
+/* This file handles the calendar used in the app,
  * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
  * - Claude also helped write the screen code and the KDoc comments.
  * - Q: Is there documentation for an availability calendar in Compose?
@@ -14,6 +14,8 @@
  */
 package com.example.campsitereservationapp.ui.components
 
+import com.example.campsitereservationapp.utils.APP_TIME_ZONE
+import com.example.campsitereservationapp.utils.appCalendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,9 +58,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.time.DayOfWeek
+import java.time.Year
 import java.time.YearMonth
 import java.time.format.TextStyle as DateTextStyle
-import com.example.campsitereservationapp.utils.DateFormatter
 import java.util.Calendar
 import java.util.Date
 
@@ -74,6 +76,7 @@ import java.util.Date
  *        jumps to it, unless the user has already moved to another month.
  * @param firstDayOfWeek which weekday the columns start on.
  * @param showLegend shows the "Green: available · Grey: unavailable" caption.
+ * @param viewReservations shows the "Green: reserved nights · Grey: no reservation" caption.
  */
 @Composable
 fun AvailabilityCalendar(
@@ -84,7 +87,8 @@ fun AvailabilityCalendar(
     title: String? = null,
     initialMonth: YearMonth? = null,
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
-    showLegend: Boolean = false
+    showLegend: Boolean = false,
+    viewReservations: Boolean = false,
 ) {
     var shownMonth by rememberSaveable(stateSaver = YearMonthSaver) {
         mutableStateOf(initialMonth ?: YearMonth.now())
@@ -103,6 +107,20 @@ fun AvailabilityCalendar(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
+                Spacer(Modifier.height(12.dp))
+                if (viewReservations) {
+                    val cal = appCalendar()
+                    val nights = availableDays.count{
+                        cal.time = it
+                        cal.get(Calendar.YEAR) == shownMonth.year &&
+                                cal.get(Calendar.MONTH) + 1 == shownMonth.monthValue
+                    }
+                    Text(
+                        text = "$nights ${if (nights == 1) "night" else "nights"} reserved this month",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
             }
 
@@ -132,6 +150,14 @@ fun AvailabilityCalendar(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "Green: available · Grey: unavailable",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (viewReservations){
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Green: reserved nights · Grey: no reservation",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -199,7 +225,6 @@ private fun MonthGrid(
     selectedDays: Set<Date>,
     onDayClick: (Date) -> Unit
 ) {
-    val formatter = DateFormatter()
     val daysInMonth = month.lengthOfMonth()
     val leadingBlanks = firstWeekdayOffset(month, firstDayOfWeek)
     val rows = (leadingBlanks + daysInMonth + 6) / 7
@@ -216,7 +241,7 @@ private fun MonthGrid(
                         contentAlignment = Alignment.Center
                     ) {
                         if (dayOfMonth in 1..daysInMonth) {
-                            val date = formatter.formatDate(dateOf(month.year, month.monthValue, dayOfMonth))
+                            val date = dateOf(month.year, month.monthValue, dayOfMonth)
                             val state = when {
                                 date in selectedDays -> DayState.Selected
                                 date in availableDays -> DayState.Available
@@ -260,7 +285,7 @@ private fun DayCell(
     }
     val locale = LocalConfiguration.current.locales[0]
     val description =
-        "${DateFormat.getDateInstance(DateFormat.LONG, locale).format(date)}, $spokenState"
+        "${DateFormat.getDateInstance(DateFormat.LONG, locale).apply { timeZone = APP_TIME_ZONE }.format(date)}, $spokenState"
 
     Box(
         modifier = Modifier
@@ -294,7 +319,7 @@ private val YearMonthSaver = Saver<YearMonth, String>(
 
 /** Weekday index (0 = [firstDayOfWeek]) of the 1st of [month], computed with [Calendar] instead of `LocalDate`. */
 private fun firstWeekdayOffset(month: YearMonth, firstDayOfWeek: DayOfWeek): Int {
-    val cal = Calendar.getInstance()
+    val cal = appCalendar()
     cal.clear()
     cal.set(month.year, month.monthValue - 1, 1)
     // Calendar.DAY_OF_WEEK is Sunday=1..Saturday=7; convert to ISO Monday=1..Sunday=7.
@@ -304,7 +329,7 @@ private fun firstWeekdayOffset(month: YearMonth, firstDayOfWeek: DayOfWeek): Int
 
 /** Builds a [Date] for [year]-[month]-[day] at midnight local time, with no time-of-day component. */
 internal fun dateOf(year: Int, month: Int, day: Int): Date {
-    val cal = Calendar.getInstance()
+    val cal = appCalendar()
     cal.clear()
     cal.set(year, month - 1, day, 0, 0, 0)
     return cal.time

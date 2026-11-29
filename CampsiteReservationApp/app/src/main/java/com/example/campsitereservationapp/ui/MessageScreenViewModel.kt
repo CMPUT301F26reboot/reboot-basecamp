@@ -1,18 +1,15 @@
+/**
+ * This file contains the View Model functionality for the MessagesScreen
+ */
 package com.example.campsitereservationapp.ui
 
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Chat
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.LogEntry
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.QuerySnapshot
-import com.google.firebase.firestore.toObject
-import kotlinx.coroutines.tasks.await
-import java.time.LocalDate
 
 /**
  * View Model for the message screen
@@ -45,7 +42,7 @@ class MessageScreenViewModel: DatabaseModel() {
             .get()
             .addOnSuccessListener { snapshot ->
                 val profile = snapshot.toObject(Profile::class.java)
-                if(profile != null && profile.role == "Owner"){
+                if(profile != null && profile.role == Profile.ROLE_OWNER){
                     ownerID = yourID
                     entrantID = otherID
                 }

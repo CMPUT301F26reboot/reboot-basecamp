@@ -1,6 +1,10 @@
+/**
+ * This file holds the profile data class, it contains all information about the profile
+ * and also settings (right now it's only if notifications are on or not)
+ *
+ */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents
 
-import android.companion.DeviceId
 import com.google.firebase.firestore.DocumentId
 
 /**
@@ -15,8 +19,8 @@ import com.google.firebase.firestore.DocumentId
  * @property profilePicture the user's photo as Base64 text, or empty if they haven't added one.
  * @property notificationsEnabled whether the user wants to receive notifications.
  * @property role [ROLE_ENTRANT] or [ROLE_OWNER], chosen at sign up; decides which home screen the
- *  app opens on. Admins are not a role: they are listed in the Admins collection, which users
- *  cannot edit.
+ *  app opens on. [ROLE_ADMIN] is never set by the app: an admin's role is changed by hand in the
+ *  Firebase console.
  */
 class Profile(var name: String = "",
               val deviceId: String = "") {
@@ -31,5 +35,6 @@ class Profile(var name: String = "",
     companion object {
         const val ROLE_ENTRANT = "Entrant"
         const val ROLE_OWNER = "Owner"
+        const val ROLE_ADMIN = "Admin"
     }
 }

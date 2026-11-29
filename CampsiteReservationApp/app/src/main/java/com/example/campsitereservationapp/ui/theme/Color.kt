@@ -4,9 +4,6 @@
  *
  * The palette comes from the colors the screens already used: the forest green from sign up and
  * profile, the gray text and border shades, and the green, amber and red status colors.
- *
- * Outstanding issues:
- *  - Most screens still hardcode their own colors and need to be moved onto these.
  */
 package com.example.campsitereservationapp.ui.theme
 
@@ -39,6 +36,9 @@ internal val Gray50 = Color(0xFFF9FAFB)
 internal val Gray100 = Color(0xFFF3F4F6)
 internal val Gray150 = Color(0xFFEEF0F2)
 internal val Gray200 = Color(0xFFE5E7EB)
+
+internal val Gray300 = Color(0xFFD1D5DB)
+
 internal val Gray500 = Color(0xFF6B7280)
 internal val Gray600 = Color(0xFF757575)
 internal val Gray800 = Color(0xFF1F2937)
@@ -47,3 +47,5 @@ internal val Gray900 = Color(0xFF111827)
 val DeleteRed = Color(0xFFEF4444)
 
 val RatingAmber = Color(0xFFF59E0B)
+
+val commonButtonColour = Gray900

@@ -22,8 +22,8 @@ enum class AdminGateState { Loading, Allowed, Denied }
  * Decides what [AdminGate] shows from the admin check. Kept separate from the composable so it can
  * be unit tested without a screen or Firestore.
  *
- * @param isChecking true while the `Admins` lookup is still running.
- * @param isAdmin true if the lookup found this device in `Admins`.
+ * @param isChecking true while the admin lookup is still running.
+ * @param isAdmin true if the lookup found that this device's profile is an admin.
  * @return [AdminGateState.Loading] while checking, otherwise [AdminGateState.Allowed] for an admin
  *  and [AdminGateState.Denied] for anyone else.
  */

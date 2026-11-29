@@ -1,3 +1,6 @@
+/**
+ * This file contains the user sign up screen shown on first launch, signs a known device in automatically or shows the form to create a profile.
+ */
 package com.example.campsitereservationapp.ui.entrant.SignUp
 
 import androidx.compose.foundation.BorderStroke
@@ -125,9 +128,6 @@ fun UserSignUpScreen(
  * @param name the text in the Name field.
  * @param onNameChange called when the user types in the Name field.
  * @param nameError the message to show under the Name field, or null if there isn't one.
- * @param username the text in the Username field.
- * @param onUsernameChange called when the user types in the Username field.
- * @param usernameError the message to show under the Username field, or null if there isn't one.
  * @param email the text in the Email Address field.
  * @param onEmailChange called when the user types in the Email Address field.
  * @param emailError the message to show under the Email Address field, or null if there isn't one.

@@ -1,4 +1,5 @@
-/*
+/**
+ * This file contains the viewModel for the UserWonBooking Screen
  * AI use:
  * - Claude also helped me in terms of what i need to write the model file(all the variables) and the KDoc comments.
  * - Q: How do I find the days a winner can still book?
@@ -14,12 +15,14 @@
  */
 package com.example.campsitereservationapp.ui.entrant.WonBooking
 
+import com.example.campsitereservationapp.utils.appCalendar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ListingViewModel
+import com.example.campsitereservationapp.utils.toDayOnly
 import com.google.firebase.firestore.FieldValue
 import java.time.YearMonth
 import java.util.Calendar
@@ -31,15 +34,12 @@ import java.util.Date
  * Holds the state for [UserWonBookingScreen]: which campsite and lottery are being shown, which
  * date the entrant picked, and whether they've accepted the rules. Also does the Firestore write
  * for declining an offer.
- *
- *
- * Outstanding issues:
- *  - reservedDays() does not check a reservation's status, so a cancelled reservation would still block that date.
  */
 class UserWonBookingViewModel : ListingViewModel() {
 
     private var lotteryId by mutableStateOf<String?>(null)
     private var campsiteName by mutableStateOf<String?>(null)
+    private var profileId by mutableStateOf<String?>(null)
 
     /** Dates the user has tapped in the calendar, before intersecting with [bookableDays]. */
     private var picked by mutableStateOf<Set<Date>>(emptySet())
@@ -83,7 +83,7 @@ class UserWonBookingViewModel : ListingViewModel() {
     /** Month the calendar should open on: the earliest bookable day, if any. */
     val initialMonth: YearMonth?
         get() = bookableDays.minOrNull()?.let { date ->
-            val cal = Calendar.getInstance()
+            val cal = appCalendar()
             cal.time = date
             YearMonth.of(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1)
         }
@@ -100,10 +100,11 @@ class UserWonBookingViewModel : ListingViewModel() {
         get() = isValidSelection(selectedDays) && (findCampsite()?.rulesAcceptanceRequired != true || rulesAccepted)
 
     /** Call once from the screen with the ids passed through navigation. Safe to call repeatedly. */
-    fun start(lotteryId: String, campsiteName: String) {
+    fun start(lotteryId: String, campsiteName: String, profileId: String) {
         if (this.lotteryId == lotteryId && this.campsiteName == campsiteName) return
         this.lotteryId = lotteryId
         this.campsiteName = campsiteName
+        this.profileId = profileId
         picked = emptySet()
         rulesAccepted = false
         isFinished = false
@@ -111,7 +112,8 @@ class UserWonBookingViewModel : ListingViewModel() {
     }
 
     /** Select or unselect a date. Dates that can't be booked are ignored. */
-    fun toggleDay(day: Date) {
+    fun toggleDay(tapped: Date) {
+        val day = tapped.toDayOnly()
         if (day !in bookableDays) return
         picked = if (day in picked) picked - day else picked + day
     }
@@ -121,13 +123,55 @@ class UserWonBookingViewModel : ListingViewModel() {
         rulesAccepted = accepted
     }
 
-    /** Called when the user confirms the Book dialog. Doesn't save anything yet (see Outstanding issues above). */
+    /** Called when the user confirms the Book dialog. Creates the reservation,
+     * removes them from selectedlist (so that it no longer appears as a lottery), then notifies the user */
     fun onBookClicked() {
+
+        val entrant = profileId ?: return
+        val site = campsite ?: return
+        val days = selectedDays.sorted()
+        val lotId = lotteryId ?: return
+        if (days.isEmpty()) return
+
+        val newReservation = reservationsRef.document()
+        val reservationInfo = mapOf(
+            "campName" to site.name,
+            "campsiteID" to site.id,
+            "dates" to days,
+            "entrantID" to entrant,
+            "rated" to false,
+            "status" to "reserved"
+        )
+        newReservation.set(reservationInfo)
+            .addOnSuccessListener {
+
+                lotteriesRef.document(lotId)
+                    .update(SELECTED_FIELD, FieldValue.arrayRemove(entrant))
+
+                // NOTIFICATION: create notification for reservation confirmation
+                val notificationInfo = mapOf(
+                    "lotteryId" to "",
+                    "message" to "Your reservation ${site.name} has been booked. Please click this notification to view " +
+                            "the reservation or download the CSV",
+                    "recipientIds" to listOf(entrant),
+                    "reservationId" to newReservation.id,
+                    "senderId" to "",
+                    "subject" to "Reservation Confirmed",
+                    "timestamp" to Date(),
+                    "type" to "reserveConfirm",
+                    "viewedBy" to emptyList<String>()
+                )
+                notificationsRef.add(notificationInfo)
+                isFinished = true
+            }
+            .addOnFailureListener {
+                errorMessage = "Couldn't book. Please try again."
+            }
     }
 
     /**
      * Called when the user confirms the Decline dialog (US 01.04.03).
-     * Records the decline by adding [profileId] to the lottery's declined-ids field, and sets
+     * Removes the user from selectedlist, and sets
      * [isFinished] once the write succeeds so the screen can navigate away.
      */
     fun declineOffer(profileId: String) {
@@ -137,7 +181,7 @@ class UserWonBookingViewModel : ListingViewModel() {
         errorMessage = null
 
         lotteriesRef.document(id)
-            .update(DECLINED_FIELD, FieldValue.arrayUnion(profileId))
+            .update(SELECTED_FIELD, FieldValue.arrayRemove(profileId))
             .addOnSuccessListener {
                 isDeclining = false
                 isFinished = true
@@ -168,14 +212,18 @@ class UserWonBookingViewModel : ListingViewModel() {
     /** Days already booked at the campsite with id [campsiteId]. */
     private fun reservedDays(campsiteId: String): Set<Date> =
         _reservations
-            .filter { it.campsiteID == campsiteId }
+            .filter {
+                it.campsiteID == campsiteId &&
+                it.status == "reserved"
+            }
             .flatMap { it.dates }
+            .map { it.toDayOnly() }
             .toSet()
 
     /** Days [lottery] offers for [campsite], minus days already reserved there. */
     private fun bookableDays(lottery: Lottery, campsite: Listing): Set<Date> {
         if (campsite.id !in lottery.campsiteIDs) return emptySet()
-        val lotteryDays = lottery.dates.toSet()
+        val lotteryDays = lottery.dates.map { it.toDayOnly() }.toSet()
         return computeBookableDays(lotteryDays, reservedDays(campsite.id))
     }
 
@@ -183,19 +231,9 @@ class UserWonBookingViewModel : ListingViewModel() {
     private fun isValidSelection(days: Set<Date>): Boolean = days.isNotEmpty()
 
     private companion object {
-        const val DECLINED_FIELD = "declinedProfileIds"
+        const val SELECTED_FIELD = "selectedlist"
     }
-}
 
-/** Normalizes [Date] to midnight local time, so two Dates on the same calendar day compare equal. */
-internal fun Date.toDayOnly(): Date {
-    val cal = Calendar.getInstance()
-    cal.time = this
-    cal.set(Calendar.HOUR_OF_DAY, 0)
-    cal.set(Calendar.MINUTE, 0)
-    cal.set(Calendar.SECOND, 0)
-    cal.set(Calendar.MILLISECOND, 0)
-    return cal.time
 }
 
 /** Days the lottery offers, minus days already reserved at the campsite. */

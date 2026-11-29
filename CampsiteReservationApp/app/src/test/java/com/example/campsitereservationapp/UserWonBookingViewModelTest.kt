@@ -1,4 +1,5 @@
-/*
+/**
+ * This file contains the tests for UserWonBookingViewModel
  * AI use:
  * - Q: How do I test ViewModels that connect to Firebase when they're created?
  *   A: Plain JUnit for the models; MockK to mock Firebase.firestore for the ViewModels. it gave me an option to fake the firebase also
@@ -8,6 +9,7 @@
  */
 package com.example.campsitereservationapp
 
+import com.example.campsitereservationapp.utils.appCalendar
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
@@ -77,7 +79,7 @@ class UserWonBookingViewModelTest {
 
     /** A date at [hour]:00, like a Firestore timestamp. [month] is 1-based. */
     private fun at(year: Int, month: Int, day: Int, hour: Int = 0): Date {
-        val cal = Calendar.getInstance()
+        val cal = appCalendar()
         cal.clear()
         cal.set(year, month - 1, day, hour, 0)
         return cal.time
@@ -117,7 +119,7 @@ class UserWonBookingViewModelTest {
         deliver("Listings", Listing::class.java, listOf(twoJack))
         deliver("Lotteries", Lottery::class.java, listOf(julyLottery))
         deliver("Reservations", Reservation::class.java, reservations)
-        viewModel.start(lotteryId, "Two Jack Lakeside")
+        viewModel.start(lotteryId, "Two Jack Lakeside", entrantId)
     }
 
     /** Makes the decline write return a task whose listeners the test can fire. */
@@ -128,6 +130,7 @@ class UserWonBookingViewModelTest {
         var onFailure: OnFailureListener? = null
         every { collections.getValue("Lotteries").document(lotteryId) } returns doc
         every { doc.update("declinedProfileIds", any()) } returns task
+        every { doc.update("selectedlist", any()) } returns task
         every { task.addOnSuccessListener(any<OnSuccessListener<Void>>()) } answers { onSuccess = firstArg(); task }
         every { task.addOnFailureListener(any<OnFailureListener>()) } answers { onFailure = firstArg(); task }
         return { onSuccess!! } to { onFailure!! }
@@ -135,7 +138,7 @@ class UserWonBookingViewModelTest {
 
     @Test
     fun isLoading_shouldBeTrueUntilLotteryAndCampsiteArrive() {
-        viewModel.start(lotteryId, "Two Jack Lakeside")
+        viewModel.start(lotteryId, "Two Jack Lakeside", entrantId)
         assertTrue(viewModel.isLoading)
 
         openTwoJackOffer()
@@ -181,6 +184,16 @@ class UserWonBookingViewModelTest {
         viewModel.onRulesAcceptedChanged(true)
 
         assertTrue(viewModel.canBook)
+    }
+
+    @Test
+    fun canBook_rulesNotRequiredByOwner_shouldOnlyNeedADate() {
+        twoJack.rulesAcceptanceRequired = false
+        openTwoJackOffer()
+
+        viewModel.toggleDay(at(2027, 7, 9))
+
+        assertTrue(viewModel.canBook) // no checkbox to tick, so a date is enough
     }
 
     @Test
