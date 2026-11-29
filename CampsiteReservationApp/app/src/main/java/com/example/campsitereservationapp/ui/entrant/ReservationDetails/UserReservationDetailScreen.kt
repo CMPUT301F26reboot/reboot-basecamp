@@ -78,6 +78,7 @@ import java.util.Locale
  *
  * @param reservationId the Firestore document id of the reservation to show.
  * @param onBack called when the back button is tapped.
+ * @param onChat called with the entrant's and owner's IDs when "Message Owner" is tapped;
  */
 
 @Composable

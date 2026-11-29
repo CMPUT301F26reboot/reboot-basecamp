@@ -34,20 +34,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
-import com.example.campsitereservationapp.ui.yourMessage
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.graphics.Color
 import com.example.campsitereservationapp.ui.theme.*
 
+/**
+ * Admin screen listing every message between owners and entrants, newest first. Tapping a
+ * message opens the whole conversation it belongs to, read-only.
+ *
+ * @param onBack called when the back button is tapped.
+ * @param onConvo called with the sender and receiver IDs of the tapped message, to open
+ *   their conversation.
+ * @param vm the screen's ViewModel; can be replaced for testing.
+ */
 @Composable
 fun AdminMessageLogScreen(
     onBack: () -> Unit,
     onConvo: (String, String) -> Unit,
     vm: AdminMessageLogViewModel = viewModel()
 ){
-    LaunchedEffect(Unit) {
-        vm.reloadMessages()
-    }
+    // the list is live (newest first), so there is no reload or refresh button
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -64,12 +70,6 @@ fun AdminMessageLogScreen(
                 onClick = onBack,
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-
-            FilledTonalIconButton(
-                onClick = {vm.reloadMessages()}
-            ){
-                Icon(Icons.Default.Refresh, contentDescription = "Refresh")
             }
         }
 
@@ -89,6 +89,14 @@ fun AdminMessageLogScreen(
     }
 }
 
+/**
+ * One message in the log: who sent it to whom and when. The text isn't shown; tapping the
+ * card opens the whole conversation.
+ *
+ * @param message the message to show.
+ * @param onConvo called with the message's sender and receiver IDs when the card is tapped.
+ * @param vm used to label the sender and receiver with their names and roles.
+ */
 @Composable
 fun messageCard(
     message: Message,
@@ -108,14 +116,20 @@ fun messageCard(
             Row(
                 Modifier.fillMaxWidth().padding(5.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)){
-                Text(vm.getName(message.senderID))
+                Text(vm.label(message.senderID, message.receiverID))
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "To Arrow")
-                Text(vm.getName(message.receiverID))
+                Text(vm.label(message.receiverID, message.senderID))
             }
 
             Text(modifier = Modifier.fillMaxWidth().padding(5.dp), text = message.timestamp.toDate().toString())
 
-            yourMessage(message)
+            // the message text isn't shown here; tapping opens the whole conversation
+            Text(
+                modifier = Modifier.fillMaxWidth().padding(5.dp),
+                text = "Click to view the conversation",
+                color = Gray500,
+                fontSize = 14.sp
+            )
 
             Spacer(Modifier.padding(5.dp))
         }
