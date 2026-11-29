@@ -126,9 +126,6 @@ fun UserSignUpScreen(
  * @param name the text in the Name field.
  * @param onNameChange called when the user types in the Name field.
  * @param nameError the message to show under the Name field, or null if there isn't one.
- * @param username the text in the Username field.
- * @param onUsernameChange called when the user types in the Username field.
- * @param usernameError the message to show under the Username field, or null if there isn't one.
  * @param email the text in the Email Address field.
  * @param onEmailChange called when the user types in the Email Address field.
  * @param emailError the message to show under the Email Address field, or null if there isn't one.

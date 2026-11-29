@@ -1,3 +1,7 @@
+/**
+ * This file contains the AdminBrowseProfileViewModel, which lets an admin search profiles, show
+ * only campsite owners, and delete a profile or its picture.
+ */
 package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 
 import androidx.compose.runtime.getValue
@@ -14,6 +18,12 @@ import java.util.Date
 /**
  * ViewModel for Browsing Profiles, basically a copy of AdminBrowseCampsiteViewModel
  * UserCampsiteSearchViewModel as for how search is done
+ *
+ * Deleting a campsite owner also deletes their campsites, so policy violators are fully
+ * removed (US 03.07.01).
+ *
+ * @param campsiteModel used to delete a removed owner's campsites the same way an admin
+ *   deleting a campsite does; can be replaced for testing.
  */
 class AdminBrowseProfileViewModel(
     val campsiteModel: AdminBrowseCampsiteViewModel = AdminBrowseCampsiteViewModel()
@@ -49,9 +59,9 @@ class AdminBrowseProfileViewModel(
     }
 
     /**
-     * Searches for profiles based on name
+     * Searches for profiles based on name. While [ownersOnly] is on, only campsite owners are shown.
      *
-     * @param [keyword] string typed into search bar which is used to do a prefix query on the names of each campsite
+     * @param [keyword] string typed into search bar which is used to do a prefix query on the names of each profile
      */
     fun profileSearch(keyword:String){
         lastKeyword = keyword
@@ -65,8 +75,11 @@ class AdminBrowseProfileViewModel(
     }
 
     /**
-     * Deletes profile
+     * Deletes profile, then takes them off waitlists, cancels their unfinished reservations, and
+     * deletes any campsites they own.
      * @param profile what Profile is being deleted
+     * @param onSuccess action if deletion successful
+     * @param onFailure action if deletion not successful
      */
     fun profileDelete(
         profile: Profile,
@@ -89,12 +102,6 @@ class AdminBrowseProfileViewModel(
     }
 
     /**
-     * Takes a deleted profile off every lottery waitlist, like a user deleting their own profile
-     * does, so they can't be drawn as a winner.
-     *
-     * @param profileId the deleted profile.
-     */
-    /**
      * Cancels every reservation of a deleted profile that hasn't finished, upcoming or happening
      * now, as if the account never existed. Finished stays are left as the owner's history.
      * No notification is sent, since the profile no longer exists.
@@ -110,6 +117,12 @@ class AdminBrowseProfileViewModel(
             }
     }
 
+    /**
+     * Takes a deleted profile off every lottery waitlist, like a user deleting their own profile
+     * does, so they can't be drawn as a winner.
+     *
+     * @param profileId the deleted profile.
+     */
     private fun removeFromWaitlists(profileId: String) {
         _lotteries.filter { profileId in it.waitlist }.forEach { lottery ->
             lotteriesRef.document(lottery.id).update("waitlist", FieldValue.arrayRemove(profileId))
@@ -132,6 +145,8 @@ class AdminBrowseProfileViewModel(
     /**
      * Deletes Profile Picture
      * @param profile what profile pfp belongs to
+     * @param onSuccess action if deletion successful
+     * @param onFailure action if deletion not successful
      */
     fun profilePictureDelete(
         profile: Profile,

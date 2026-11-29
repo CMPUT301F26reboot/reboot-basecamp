@@ -1,5 +1,6 @@
 /**
- * This file holds the UI for the Admin Browse Profile Screen
+ * This file holds the UI for the Admin Browse Profile Screen, where an admin can search profiles,
+ * switch to the Owners tab, and delete a profile or its picture.
  */
 package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 
@@ -34,7 +35,11 @@ import com.example.campsitereservationapp.utils.getDeviceId
          * The Screen for Admin Browsing Profile,
          * basically a copy of AdminBrowseScreenProfile with modified card
          *
+         * The Owners tab shows only campsite owners, and deleting a profile warns the admin that
+         * any campsites they own will be deleted too (US 03.07.01).
+         *
          * @param onBack navigate to previous screen
+         * @param viewModel holds the search results and does the deleting
          */
 fun AdminBrowseProfilesScreen(
     onBack:() -> Unit,
