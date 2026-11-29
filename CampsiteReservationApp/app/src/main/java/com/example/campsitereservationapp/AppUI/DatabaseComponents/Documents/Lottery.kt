@@ -18,6 +18,7 @@ import java.util.Date
  *@property waitlistCapacity [Int] optional maximum capacity for the waitlist
  *@property lotteryWinners [Int] optional number of winners to draw
  *@property cancelled [Boolean] whether this lottery has been cancelled
+ *@property drawn [Boolean] whether this lottery has been drawn for winners or not
  */
 class Lottery(var dates: List<Date> = emptyList(),
               val start: Date = Date(),

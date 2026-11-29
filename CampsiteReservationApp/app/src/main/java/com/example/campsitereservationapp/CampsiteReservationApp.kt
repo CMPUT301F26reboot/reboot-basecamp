@@ -347,7 +347,7 @@ fun CampsiteReservationApp() {
             route = "ownerHome"
         ){
             OwnerHomeScreen(
-                profileId = deviceId,
+                ownerId = deviceId,
                 onBack = backOrExit,
                 onManageLotteries = {
                     navController.navigate("ownerLotteries")
@@ -358,8 +358,8 @@ fun CampsiteReservationApp() {
                 onNotificationHistory = {
                     navController.navigate("ownerNotifLog")
                 },
-                onProfile = {
-                    //navController.navigate("ownerProfile")
+                onDeleteProfile = {
+                    navController.navigate(SIGN_UP_ROUTE)
                 }
             )
         }
