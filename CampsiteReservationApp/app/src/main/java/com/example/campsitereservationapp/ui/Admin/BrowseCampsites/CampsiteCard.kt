@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -42,6 +43,7 @@ fun CampsiteCard(
     listing: Listing,
     onDelete: () -> Unit,
     onImages: () -> Unit,
+    onReviews: () -> Unit,
 ) {
     //taken from owner campsite listings screen
     Card(
@@ -106,6 +108,21 @@ fun CampsiteCard(
                         contentDescription = "View Images",
 
                         )
+                }
+
+                //reviews button
+                IconButton(
+                    onClick = onReviews,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = commonButtonColour,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "View Reviews"
+                    )
                 }
 
             }

@@ -23,6 +23,7 @@ import com.example.campsitereservationapp.ui.owner.Notifications.OwnerSendNotifi
 import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsitesScreen
 import com.example.campsitereservationapp.ui.Admin.BrowseProfile.AdminBrowseProfilesScreen
 import com.example.campsitereservationapp.ui.Admin.CampsiteImages.CampsiteImagesScreen
+import com.example.campsitereservationapp.ui.Admin.Reviews.AdminReviewsScreen
 import com.example.campsitereservationapp.ui.Admin.Notifications.AdminNotificationLogsScreen
 import com.example.campsitereservationapp.ui.MessageScreen
 import com.example.campsitereservationapp.ui.owner.Reservations.OwnerReservationDetailsScreen
@@ -621,7 +622,24 @@ fun CampsiteReservationApp() {
                 onBack = {
                     navController.popBackStack()
                 },
-                onImages = {navController.navigate("adminBrowseCampsiteImage/$it")}
+                onImages = {navController.navigate("adminBrowseCampsiteImage/$it")},
+                onReviews = {navController.navigate("adminCampsiteReviews/$it")}
+            )
+        }
+
+        composable(
+            route = "adminCampsiteReviews/{listingId}",
+            arguments = listOf(
+                navArgument("listingId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { entry ->
+            AdminReviewsScreen(
+                listingID = entry.arguments?.getString("listingId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                },
             )
         }
 
