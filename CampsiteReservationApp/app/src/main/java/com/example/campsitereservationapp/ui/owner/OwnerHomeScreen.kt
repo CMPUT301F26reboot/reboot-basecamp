@@ -44,6 +44,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.campsitereservationapp.R
 import com.example.campsitereservationapp.ui.components.CustomDialogScreenComponent
 
+/**
+ * The camp owner's home screen: links to their lotteries, campsite listings and notification
+ * history, and a button to delete their account.
+ *
+ * @param ownerId the device ID of the owner, which is also their profile's ID.
+ * @param onBack called when the user taps the back button.
+ * @param onManageLotteries called when the user taps "Manage Lotteries".
+ * @param onManageCampsites called when the user taps "Manage Campsite Listings".
+ * @param onNotificationHistory called when the user taps "Notification History".
+ * @param onDeleteProfile called once the owner's account has been deleted.
+ * @param canDeleteProfile false hides the delete button, e.g. for an admin who reached this screen
+ *  through Role Switch, so an admin can't delete their own account from here.
+ * @param viewModel deletes the owner's account.
+ */
 @Composable
 fun OwnerHomeScreen(
     ownerId: String,
@@ -52,6 +66,7 @@ fun OwnerHomeScreen(
     onManageCampsites: () -> Unit,
     onNotificationHistory: () -> Unit,
     onDeleteProfile: () -> Unit,
+    canDeleteProfile: Boolean = true,
     viewModel: OwnerHomeViewModel = viewModel()
 ){
     OwnerHomeContent(
@@ -61,11 +76,15 @@ fun OwnerHomeScreen(
         onManageCampsites = onManageCampsites,
         onNotificationHistory = onNotificationHistory,
         onDeleteProfile = onDeleteProfile,
+        canDeleteProfile = canDeleteProfile,
         viewModel = viewModel
     )
 
 }
 
+/**
+ * Stateless UI for [OwnerHomeScreen]; the parameters are the same.
+ */
 @Composable
 internal fun OwnerHomeContent(
     ownerId: String,
@@ -74,6 +93,7 @@ internal fun OwnerHomeContent(
     onManageCampsites: () -> Unit,
     onNotificationHistory: () -> Unit,
     onDeleteProfile: () -> Unit,
+    canDeleteProfile: Boolean,
     viewModel: OwnerHomeViewModel,
     ){
 
@@ -160,28 +180,30 @@ internal fun OwnerHomeContent(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(26.dp)
-    ) {
-        Spacer(modifier = Modifier.weight(1f))
-        FilledTonalIconButton(
-            onClick = {
-                showDeleteDialog = true
-            },
-            enabled = !isDeleting,
-            modifier = Modifier.size(55.dp),
+    if (canDeleteProfile) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(26.dp)
         ) {
-            Icon(
-                Icons.Filled.Person,
-                contentDescription = "Delete Profile",
-                modifier = Modifier.size(35.dp)
-            )
+            Spacer(modifier = Modifier.weight(1f))
+            FilledTonalIconButton(
+                onClick = {
+                    showDeleteDialog = true
+                },
+                enabled = !isDeleting,
+                modifier = Modifier.size(55.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Person,
+                    contentDescription = "Delete Profile",
+                    modifier = Modifier.size(35.dp)
+                )
+            }
         }
     }
 
-    if(showDeleteDialog){
+    if(showDeleteDialog && canDeleteProfile){
         DeleteProfileDialog(
             onConfirm = {
                 showDeleteDialog = false

@@ -126,8 +126,13 @@ fun CampsiteReservationApp() {
             LaunchedEffect(signedInRole, adminAccess.isChecking) {
                 val role = signedInRole
                 if (role != null && !adminAccess.isChecking) {
-                    navController.navigate(homeRouteFor(adminAccess.isAdmin, role, scannedListingId)) {
+                    navController.navigate(homeRouteFor(adminAccess.isAdmin, role, null)) {
                         popUpTo(SIGN_UP_ROUTE) { inclusive = true }
+                    }
+                    // A scanned QR code opens the campsite on top of the home screen, so its back
+                    // button returns home instead of leaving a blank screen.
+                    if (scannedListingId != null) {
+                        navController.navigate(homeRouteFor(adminAccess.isAdmin, role, scannedListingId))
                     }
                 }
             }
