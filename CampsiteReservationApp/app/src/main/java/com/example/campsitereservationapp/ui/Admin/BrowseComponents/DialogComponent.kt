@@ -1,6 +1,6 @@
 /**
  * This file contains the popup dialog after every deletion in
- * Profile,Campsite, and images Screens
+ * Profile,Campsite, images, and reviews Screens
  *
  * Copied from OwnerLotteryCreation
  */

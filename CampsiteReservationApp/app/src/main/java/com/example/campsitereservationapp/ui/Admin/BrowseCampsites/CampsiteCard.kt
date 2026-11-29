@@ -1,5 +1,6 @@
 /**
- * This file holds the UI for the Campsite Card
+ * This file holds the UI for the Campsite Card, with buttons to delete the campsite or view its
+ * images or reviews
  */
 package com.example.campsitereservationapp.ui.Admin.BrowseCampsites
 
@@ -37,6 +38,11 @@ import com.example.campsitereservationapp.ui.theme.commonButtonColour
 
 /**
  * Campsite Card for Admin Browse Campsite, Copied Campsite card from Campsite Listings
+ *
+ * @param listing the campsite to show
+ * @param onDelete called when the delete button is tapped
+ * @param onImages called when the images button is tapped
+ * @param onReviews called when the reviews button is tapped
  */
 @Composable
 fun CampsiteCard(

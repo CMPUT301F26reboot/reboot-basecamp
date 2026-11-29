@@ -12,6 +12,10 @@ import kotlin.math.round
 /**
  * ViewModel for the admin's reviews of one campsite. Removes a whole rating (US 03.09.01) or just
  * the written part of a review (US 03.10.01).
+ *
+ * Outstanding issues:
+ *  - Ratings given before reviews were saved to the Reviews collection only exist in the
+ *    campsite's average, so they can't be listed or removed one by one.
  */
 class AdminReviewsViewModel: DatabaseModel() {
 
@@ -29,6 +33,7 @@ class AdminReviewsViewModel: DatabaseModel() {
      * Gets the reviews of a campsite, newest first.
      *
      * @param listingId the Firestore document ID of the campsite.
+     * @return the campsite's reviews, or an empty list if it has none.
      */
     fun reviewsFor(listingId: String): List<Review> {
         return _reviews

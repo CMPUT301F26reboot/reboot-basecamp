@@ -52,6 +52,7 @@ import com.example.campsitereservationapp.utils.appDateFormat
          *
          * @param listingID ID of listing/campsite clicked
          * @param onBack navigate to previous screen
+         * @param viewModel holds the campsite's reviews and does the removing
          */
 fun AdminReviewsScreen(
     listingID: String,
