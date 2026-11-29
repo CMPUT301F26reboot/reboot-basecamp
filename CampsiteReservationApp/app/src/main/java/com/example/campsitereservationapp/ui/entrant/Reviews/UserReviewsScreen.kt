@@ -50,7 +50,7 @@ import com.example.campsitereservationapp.utils.decodeBase64Image
 /**
  * Shows the campsite's rating and its reviews, newest first. Once the stay is over, the
  * entrant can also pick a star rating, type a review and post it. Each stay can only be
- * reviewed once.
+ * reviewed once. (US 01.13.02)
  * @param reservationId the stay to review. optional, set to null if only viewing reviews.
  * @param listingId the campsite to show when there is no reservation
  * @param onBack called when the back button is tapped.
