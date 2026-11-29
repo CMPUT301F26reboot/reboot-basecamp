@@ -49,7 +49,7 @@ class UserCampsiteSearchViewModel: ListingViewModel() {
     }
 
 
-    internal fun meetsDateRequirements(selectedDates: Set<Date>, listing: Listing): Boolean{
+    private fun meetsDateRequirements(selectedDates: Set<Date>, listing: Listing): Boolean{
         if(selectedDates.isEmpty()){
             return true
         }
@@ -61,18 +61,17 @@ class UserCampsiteSearchViewModel: ListingViewModel() {
      *
      * Compares the keyword with the listing name using compareTo
      */
-    internal fun meetsKeywordRequirements(keyword: String, listing: Listing): Boolean{
+    private fun meetsKeywordRequirements(keyword: String, listing: Listing): Boolean{
         if(keyword.isEmpty())
             return true
 
-        return (keyword.compareTo(listing.name, ignoreCase = true) <= 0                 //keyword is a prefix or comes before
-                && listing.name.compareTo(keyword + '\uffff', ignoreCase = true) < 0) //keyword + large character is larger
+        return (listing.name.contains(keyword, ignoreCase = true))
     }
 
-    internal fun meetsLocationRequirements(location: String, listing: Listing): Boolean{
+    private fun meetsLocationRequirements(location: String, listing: Listing): Boolean{
         if(location.isEmpty())
             return true
-        return (location.compareTo(listing.address, ignoreCase = true) == 0)
+        return (listing.address.contains(location))
     }
 
     /**
@@ -90,7 +89,7 @@ class UserCampsiteSearchViewModel: ListingViewModel() {
     }
 
     /** Today and the next 364 days, each at local midnight, which the search calendar can offer. */
-    internal fun get365Dates(): Set<Date>{
+    fun get365Dates(): Set<Date>{
         val calendar = appCalendar() // Starts at today
         val dates = mutableSetOf<Date>()
 
