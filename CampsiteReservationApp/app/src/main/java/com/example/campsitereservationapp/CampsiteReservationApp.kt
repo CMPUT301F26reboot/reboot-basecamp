@@ -3,6 +3,7 @@
  */
 package com.example.campsitereservationapp
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import com.example.campsitereservationapp.qrcode.CampsiteQrLink
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminAccessViewModel
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminGate
 import com.example.campsitereservationapp.ui.Admin.AdminHomeScreen
+import com.example.campsitereservationapp.ui.Admin.AdminMessage.AdminMessageLogScreen
 import com.example.campsitereservationapp.ui.owner.Notifications.OwnerNotifLogScreen
 import com.example.campsitereservationapp.ui.owner.Notifications.OwnerSendNotificationScreen
 import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsitesScreen
@@ -230,7 +232,7 @@ fun CampsiteReservationApp() {
                 onBack  = {
                     navController.navigate("userHome")
                 },
-                onOpenReservation = { reservationId ->
+                onOpenReservation = { reservationId->
                     navController.navigate("userReservationDetails/$reservationId")
                 }
             )
@@ -247,6 +249,9 @@ fun CampsiteReservationApp() {
         ){ entry ->
             ReservationDetailScreen(
                 reservationId = entry.arguments?.getString("reservationId").orEmpty(),
+                onChat = {yourID, otherID ->
+                    navController.navigate("message/$yourID/$otherID")
+                },
                 onBack = {
                     navController.popBackStack()
                 }
@@ -574,6 +579,28 @@ fun CampsiteReservationApp() {
             )
         }
 
+
+        // ------------------------ Chat ------------------------- ///
+        composable(
+            route = "message/{yourID}/{otherID}",
+            arguments = listOf(
+                navArgument("yourID") {
+                    type = NavType.StringType
+                },
+                navArgument("otherID") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            MessageScreen(
+                yourID = entry.arguments?.getString("yourID").orEmpty(),
+                otherID = entry.arguments?.getString("otherID").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         // ------------------------ Admin ------------------------- ///
 
         composable(
@@ -599,7 +626,7 @@ fun CampsiteReservationApp() {
                         navController.navigate("adminNotificationLogs")
                     },
                     onMessageLogs = {
-                        //navController.navigate("adminMessageLogs")
+                        navController.navigate("adminMessageLogs")
                     },
                     onUserRoleSwitch = {
                         navController.navigate("userHome")
@@ -655,6 +682,40 @@ fun CampsiteReservationApp() {
             route = "adminNotificationLogs"
         ){
             AdminNotificationLogsScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = "adminMessageLogs"
+        ){
+            AdminMessageLogScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onConvo = { yourID, otherID ->
+                    navController.navigate(route = "adminMessage/$yourID/$otherID")
+                }
+            )
+        }
+
+        composable(
+            route = "adminMessage/{yourID}/{otherID}",
+            arguments = listOf(
+                navArgument("yourID") {
+                    type = NavType.StringType
+                },
+                navArgument("otherID") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            MessageScreen(
+                yourID = entry.arguments?.getString("yourID").orEmpty(),
+                otherID = entry.arguments?.getString("otherID").orEmpty(),
+                canMessage = false,
                 onBack = {
                     navController.popBackStack()
                 }
