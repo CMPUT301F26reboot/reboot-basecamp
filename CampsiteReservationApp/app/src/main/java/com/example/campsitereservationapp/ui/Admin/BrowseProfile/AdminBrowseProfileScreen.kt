@@ -1,16 +1,20 @@
 /**
- * This file holds the UI for the Admin Browse Profile Screen
+ * This file holds the UI for the Admin Browse Profile Screen, where an admin can search profiles,
+ * switch to the Owners tab, and delete a profile or its picture.
  */
 package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -31,7 +35,11 @@ import com.example.campsitereservationapp.utils.getDeviceId
          * The Screen for Admin Browsing Profile,
          * basically a copy of AdminBrowseScreenProfile with modified card
          *
+         * The Owners tab shows only campsite owners, and deleting a profile warns the admin that
+         * any campsites they own will be deleted too (US 03.07.01).
+         *
          * @param onBack navigate to previous screen
+         * @param viewModel holds the search results and does the deleting
          */
 fun AdminBrowseProfilesScreen(
     onBack:() -> Unit,
@@ -67,6 +75,22 @@ fun AdminBrowseProfilesScreen(
             }
         )
 
+        Spacer(Modifier.height(12.dp))
+
+        // Owners tab so the admin can find campsite owners that break policy (US 03.07.01)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = !viewModel.ownersOnly,
+                onClick = { viewModel.showOwnersOnly(false) },
+                label = { Text("All") }
+            )
+            FilterChip(
+                selected = viewModel.ownersOnly,
+                onClick = { viewModel.showOwnersOnly(true) },
+                label = { Text("Owners") }
+            )
+        }
+
         Spacer(Modifier.height(24.dp))
 
         LazyColumn(
@@ -88,6 +112,7 @@ fun AdminBrowseProfilesScreen(
             ConfirmDeleteDialog(
                 deletedType = type,
                 name = if (type == "Profile") profile.name else "",
+                warning = if (type == "Profile") "Any campsites they own will also be deleted and their upcoming reservations cancelled." else "",
                 onConfirm = {
                     confirmDelete.value = null
                     deletionType.value = type

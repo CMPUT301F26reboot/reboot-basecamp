@@ -9,10 +9,13 @@
  * - A failed delete keeps the profile in the search results and calls onFailure.
  * - A profile with no ID is never sent to Firestore, and neither callback runs.
  * - make sure profile picture is deleted when they click delete profile picture button
+ * - Deleting an owner also deletes their campsites, but only if the profile delete works.
+ * - The Owners tab shows only owner profiles, and works with a search.
  * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-26_AdminBrowseAndDelete.md
  */
 package com.example.campsitereservationapp
 
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
@@ -33,6 +36,10 @@ class AdminBrowseProfileViewModelTest {
 
     private val jane = Profile(name = "Jane Doe", deviceId = "device-jane").apply { id = "device-jane" }
     private val john = Profile(name = "John Smith", deviceId = "device-john").apply { id = "device-john" }
+    private val alex = Profile(name = "Alex Owner", deviceId = "device-alex").apply {
+        id = "device-alex"
+        role = "Owner"
+    }
 
     private val firestore = MockFirestore()
     private val profileDoc = mockk<DocumentReference>()
@@ -163,5 +170,68 @@ class AdminBrowseProfileViewModelTest {
         verify { ongoingDoc.update("status", "cancelled") }
         verify(exactly = 0) { pastDoc.update(any<String>(), any()) }   // history is kept
         verify(exactly = 0) { othersDoc.update(any<String>(), any()) } // other users untouched
+    }
+
+    @Test
+    fun profileDelete_owner_shouldDeleteTheirCampsites() {
+        val ownedDoc = mockk<DocumentReference>(relaxed = true)
+        val othersDoc = mockk<DocumentReference>(relaxed = true)
+        every { firestore.collection("Listings").document("listing-owned") } returns ownedDoc
+        every { firestore.collection("Listings").document("listing-other") } returns othersDoc
+        firestore.deliver("Listings", Listing::class.java, listOf(
+            Listing(name = "Two Jack Lakeside", ownerID = "device-alex").apply { id = "listing-owned" },
+            Listing(name = "Tunnel Mountain", ownerID = "someone-else").apply { id = "listing-other" },
+        ))
+
+        viewModel.profileDelete(alex, onSuccess = {}, onFailure = {})
+        deletion.succeed(null)
+
+        verify { ownedDoc.delete() }
+        verify(exactly = 0) { othersDoc.delete() } // other owners' campsites stay up
+    }
+
+    @Test
+    fun profileDelete_ownerDeleteFails_shouldKeepTheirCampsites() {
+        val ownedDoc = mockk<DocumentReference>(relaxed = true)
+        every { firestore.collection("Listings").document("listing-owned") } returns ownedDoc
+        firestore.deliver("Listings", Listing::class.java, listOf(
+            Listing(name = "Two Jack Lakeside", ownerID = "device-alex").apply { id = "listing-owned" },
+        ))
+
+        viewModel.profileDelete(alex, onSuccess = {}, onFailure = {})
+        deletion.fail()
+
+        verify(exactly = 0) { ownedDoc.delete() }
+    }
+
+    @Test
+    fun showOwnersOnly_shouldShowOnlyOwnerProfiles() {
+        firestore.deliver("Profiles", Profile::class.java, listOf(jane, john, alex))
+
+        viewModel.showOwnersOnly(true)
+
+        assertTrue(viewModel.ownersOnly)
+        assertEquals(listOf(alex), viewModel._searchResults)
+    }
+
+    @Test
+    fun showOwnersOnly_turnedOff_shouldShowEveryProfileAgain() {
+        firestore.deliver("Profiles", Profile::class.java, listOf(jane, john, alex))
+        viewModel.showOwnersOnly(true)
+
+        viewModel.showOwnersOnly(false)
+
+        assertEquals(listOf(jane, john, alex), viewModel._searchResults)
+    }
+
+    @Test
+    fun showOwnersOnly_withKeyword_shouldOnlySearchOwners() {
+        firestore.deliver("Profiles", Profile::class.java, listOf(jane, john, alex))
+        viewModel.showOwnersOnly(true)
+
+        // Jane matches "J" but isn't an owner, so nothing shows
+        viewModel.profileSearch("J")
+
+        assertEquals(emptyList<Profile>(), viewModel._searchResults)
     }
 }
