@@ -8,8 +8,6 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Cha
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
-import com.example.campsitereservationapp.ui.Admin.AdminMessage.chatRoleOf
-import com.example.campsitereservationapp.ui.Admin.AdminMessage.nameWithRole
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 
@@ -54,44 +52,6 @@ class MessageScreenViewModel: DatabaseModel() {
     }
 
     /**
-     * Opens an existing chat to read only, for the admin message log.
-     *
-     * The admin doesn't know which of the two users is the owner, and the role on a profile
-     * can be missing or "Admin", so the chat is looked up both ways round. Unlike [start], no
-     * chat is ever created, so an admin viewing a conversation never writes to Firestore.
-     * If no chat is found, [messages] stays empty.
-     *
-     * @param [firstID] one user in the chat, e.g. the sender of the message the admin opened
-     * @param [secondID] the other user in the chat
-     */
-    fun viewChat(firstID: String, secondID: String){
-        findChat(ownerID = firstID, entrantID = secondID) {
-            findChat(ownerID = secondID, entrantID = firstID) {}
-        }
-    }
-
-    /**
-     * Looks up the chat between [ownerID] and [entrantID]; if found, shows its messages.
-     *
-     * @param [onNotFound] called if there is no such chat
-     */
-    private fun findChat(ownerID: String, entrantID: String, onNotFound: () -> Unit){
-        chatsRef
-            .whereEqualTo("ownerID", ownerID)
-            .whereEqualTo("entrantID", entrantID)
-            .get()
-            .addOnSuccessListener { querySnapshot ->
-                val found = querySnapshot.documents.firstOrNull()?.reference
-                if(found != null){
-                    myChat = found
-                    addChatListener()
-                }else{
-                    onNotFound()
-                }
-            }
-    }
-
-    /**
      * Sends a message
      *
      * Creates a message and saves it to the Messages collection,
@@ -123,16 +83,6 @@ class MessageScreenViewModel: DatabaseModel() {
         return ""
     }
 
-
-    /**
-     * A person's name labelled with their role in this chat, e.g. "Jeel (Owner)", for the
-     * admin's read-only view. See [chatRoleOf] for how the role is decided.
-     *
-     * @param [profileID] the person to label
-     * @param [otherID] the other person in the chat
-     */
-    fun label(profileID: String, otherID: String): String =
-        nameWithRole(getName(profileID), chatRoleOf(profileID, otherID, _chats))
 
     private fun configureChat(ownerID: String, entrantID: String){
         chatsRef

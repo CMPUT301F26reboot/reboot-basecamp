@@ -9,7 +9,6 @@
  *   then creates a new Chat with the right owner and entrant IDs
  * - start as owner with an existing chat: swaps the owner and entrant IDs, and uses the
  *   existing chat instead of creating one
- * - viewChat (admin): finds the chat whichever user is the owner, and never creates a chat
  * - chat listener: fills messages from the chat's messageIDList, sorted by timestamp,
  *   and skips IDs with no matching message
  *
@@ -34,7 +33,6 @@ import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -145,49 +143,6 @@ class MessageScreenViewModelTest {
 
         assertSame(existingChat, viewModel.myChat)
         verify(exactly = 0) { newChat.set(any()) }
-    }
-
-    /** Stubs the chat query for one way round, answering with [result]. */
-    private fun stubChatQuery(owner: String, entrant: String, result: MockTask<QuerySnapshot>) {
-        val byOwner = mockk<Query>()
-        val byBoth = mockk<Query>()
-        every { firestore.collection("Chats").whereEqualTo("ownerID", owner) } returns byOwner
-        every { byOwner.whereEqualTo("entrantID", entrant) } returns byBoth
-        every { byBoth.get() } returns result.task
-    }
-
-    @Test
-    fun viewChat_senderIsEntrant_findsChatTheOtherWayRound() {
-        // the first lookup treats the sender as owner and finds nothing
-        val senderAsOwner = MockTask<QuerySnapshot>()
-        val senderAsEntrant = MockTask<QuerySnapshot>()
-        stubChatQuery(owner = entrantId, entrant = ownerId, result = senderAsOwner)
-        stubChatQuery(owner = ownerId, entrant = entrantId, result = senderAsEntrant)
-
-        viewModel.viewChat(firstID = entrantId, secondID = ownerId)
-        senderAsOwner.succeed(chatQueryResult(found = null))
-        senderAsEntrant.succeed(chatQueryResult(found = existingChat))
-
-        assertSame(existingChat, viewModel.myChat)
-        verify { existingChat.addSnapshotListener(any<EventListener<DocumentSnapshot>>()) }
-        verify(exactly = 0) { newChat.set(any()) }
-    }
-
-    @Test
-    fun viewChat_noChatEitherWay_neverCreatesOne() {
-        // also works when neither profile has the Owner role, since no profile is read
-        val firstWay = MockTask<QuerySnapshot>()
-        val otherWay = MockTask<QuerySnapshot>()
-        stubChatQuery(owner = entrantId, entrant = ownerId, result = firstWay)
-        stubChatQuery(owner = ownerId, entrant = entrantId, result = otherWay)
-
-        viewModel.viewChat(firstID = entrantId, secondID = ownerId)
-        firstWay.succeed(chatQueryResult(found = null))
-        otherWay.succeed(chatQueryResult(found = null))
-
-        verify(exactly = 0) { newChat.set(any()) }
-        verify(exactly = 0) { profileDoc.get() }
-        assertTrue(viewModel.messages.isEmpty())
     }
 
     // ---------- chat listener ----------

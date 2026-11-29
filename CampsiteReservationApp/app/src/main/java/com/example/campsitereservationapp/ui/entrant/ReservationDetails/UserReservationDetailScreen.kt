@@ -41,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -78,14 +77,12 @@ import java.util.Locale
  *
  * @param reservationId the Firestore document id of the reservation to show.
  * @param onBack called when the back button is tapped.
- * @param onChat called with the entrant's and owner's IDs when "Message Owner" is tapped;
  */
 
 @Composable
 fun ReservationDetailScreen(
     reservationId: String,
     onBack: () -> Unit,
-    onChat: (String, String) -> Unit,
     viewModel: ReservationsViewModel = viewModel()
 ) {
     // Find the reservation and listing
@@ -285,20 +282,6 @@ fun ReservationDetailScreen(
                 }
             }
         }
-
-        //Chat Button
-        if(reservation.status == "reserved" && listing.ownerID.isNotEmpty()){
-            val yourID = reservation.entrantID
-            val otherID = listing.ownerID
-            Button(
-                onClick = {onChat(yourID, otherID)},
-                modifier = Modifier.fillMaxWidth()
-                ){
-                Text("Message Owner")
-            }
-        }
-
-
         AvailabilityCalendar(
             availableDays = emptySet(),
             selectedDays = reservation.dates.map { it.toDayOnly() }.toSet(),
