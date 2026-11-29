@@ -401,9 +401,6 @@ fun CampsiteReservationApp() {
                 onEditLottery = { lotteryId ->
                     navController.navigate("editLottery/$lotteryId")
                 },
-                onViewResults = { lotteryId ->
-                    //navController.navigate("lotteryResults/$lotteryId")
-                },
                 onViewInvitations = {
                     navController.navigate("ownerLotteryInvitations")
                 }

@@ -11,6 +11,7 @@ package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.ui.entrant.WonSelection.UserWonSelectionViewModel
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -87,5 +88,42 @@ class UserWonSelectionViewModelTest {
         val lottery = Lottery(start = day(2027, 7, 9), end = day(2027, 7, 9))
 
         assertEquals("Jul 9, 2027", viewModel.lotteryDatesToString(lottery))
+    }
+
+    /** A reservation at [campsiteID] on [days], made by another entrant. */
+    private fun booking(campsiteID: String, vararg days: java.util.Date, status: String = "reserved") =
+        Reservation(dates = days.toList(), entrantID = "entrant-device-0c9d55e1", campsiteID = campsiteID, status = status)
+
+    @Test
+    fun fullyBookedCampsiteIDs_everyLotteryDayReserved_shouldIncludeCampsite() {
+        firestore.deliver("Reservations", Reservation::class.java, listOf(
+            booking("listing-two-jack", day(2027, 7, 9), day(2027, 7, 10)),
+            booking("listing-two-jack", day(2027, 7, 11))
+        ))
+
+        assertEquals(setOf("listing-two-jack"), viewModel.fullyBookedCampsiteIDs("lottery-jul-2027-banff"))
+    }
+
+    @Test
+    fun fullyBookedCampsiteIDs_oneDayStillFree_shouldBeEmpty() {
+        firestore.deliver("Reservations", Reservation::class.java, listOf(
+            booking("listing-two-jack", day(2027, 7, 9), day(2027, 7, 10))
+        ))
+
+        assertEquals(emptySet<String>(), viewModel.fullyBookedCampsiteIDs("lottery-jul-2027-banff"))
+    }
+
+    @Test
+    fun fullyBookedCampsiteIDs_cancelledReservations_shouldNotCount() {
+        firestore.deliver("Reservations", Reservation::class.java, listOf(
+            booking("listing-two-jack", day(2027, 7, 9), day(2027, 7, 10), day(2027, 7, 11), status = "cancelled")
+        ))
+
+        assertEquals(emptySet<String>(), viewModel.fullyBookedCampsiteIDs("lottery-jul-2027-banff"))
+    }
+
+    @Test
+    fun fullyBookedCampsiteIDs_unknownLottery_shouldBeEmpty() {
+        assertEquals(emptySet<String>(), viewModel.fullyBookedCampsiteIDs("lottery-that-was-deleted"))
     }
 }

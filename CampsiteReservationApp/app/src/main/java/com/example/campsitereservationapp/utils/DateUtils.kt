@@ -7,8 +7,6 @@
  * with [toDayOnly], and range ends are checked against [endOfDay].
  *
  * All campsites are in Alberta, so days, deadlines and displayed dates all use Alberta time
- * (America/Edmonton, which handles daylight saving), whatever time zone the phone is set to.
-
  */
 package com.example.campsitereservationapp.utils
 

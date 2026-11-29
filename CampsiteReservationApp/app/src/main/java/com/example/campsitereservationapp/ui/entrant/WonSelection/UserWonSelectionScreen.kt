@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -71,10 +72,14 @@ fun UserWonSelectionScreen(
     val lotDateAndListings = viewModel.getLotteryDateAndListings(lotteryId)
     val lotteryDate = lotDateAndListings?.first
     val listings = lotDateAndListings?.second
+    val fullyBookedIDs = viewModel.fullyBookedCampsiteIDs(lotteryId)
+    val allFullyBooked = !listings.isNullOrEmpty() && listings.all { it.id in fullyBookedIDs }
 
 
     //state variable to remember what was selected, default null (nothing selected)
     var selectedCampsite by remember {mutableStateOf<Listing?>(value = null)}
+    // A campsite can fill up while the screen is open, so it stops counting as selected
+    val bookableSelection = selectedCampsite?.takeIf { it.id !in fullyBookedIDs }
 
     Scaffold(
         //==============BACKBUTTON================
@@ -105,12 +110,12 @@ fun UserWonSelectionScreen(
             ) {
                 Button(
                     onClick = {
-                        val campsite = selectedCampsite
+                        val campsite = bookableSelection
                         if (campsite  != null){
                             onFinished(campsite.name)
                         }
                     },
-                    enabled = selectedCampsite != null,
+                    enabled = bookableSelection != null,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onSurface,
                         contentColor = MaterialTheme.colorScheme.surface
@@ -207,6 +212,15 @@ fun UserWonSelectionScreen(
                     )
                 }
 
+                if (allFullyBooked) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Every campsite in this lottery is fully booked, so there are no dates left to reserve.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
@@ -219,11 +233,12 @@ fun UserWonSelectionScreen(
                     .weight(1f)
             ) {
                 items(listings.orEmpty()) { listing ->
-                    val isSelected = (listing == selectedCampsite)
+                    val isSelected = (listing == bookableSelection)
 
                     UserWonSelectionCampsiteCard(
                         listing = listing,
                         isSelected = isSelected,
+                        isFullyBooked = listing.id in fullyBookedIDs,
                         onSelect = { selectedCampsite = listing }
                     )
                 }
@@ -239,6 +254,8 @@ fun UserWonSelectionScreen(
  *
  * @param modifier optional [Modifier] applied to the outer [Surface].
  * @param isSelected whether this campsite card is currently selected by the user.
+ * @param isFullyBooked true when every lottery day is already reserved here; the card is greyed
+ *  out and can't be selected.
  * @param onSelect callback triggered when the user clicks this campsite card or its radio button.
  */
 @Composable
@@ -246,20 +263,27 @@ fun UserWonSelectionCampsiteCard(
     listing: Listing,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
+    isFullyBooked: Boolean = false,
     onSelect: () -> Unit = {}
 ) {
-    val cardBackground = if (isSelected) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface
+    val cardBackground = when {
+        isFullyBooked -> MaterialTheme.colorScheme.surfaceVariant
+        isSelected -> MaterialTheme.colorScheme.surfaceContainerLow
+        else -> MaterialTheme.colorScheme.surface
+    }
     val cardBorderColor = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant
     val cardBorderWidth = if (isSelected) 2.dp else 1.dp
 
     Surface(
         onClick = onSelect,
+        enabled = !isFullyBooked,
         shape = MaterialTheme.shapes.large,
         color = cardBackground,
         border = BorderStroke(cardBorderWidth, cardBorderColor),
         modifier = modifier
             .fillMaxWidth()
             .height(176.dp)
+            .alpha(if (isFullyBooked) 0.6f else 1f)
     ) {
         Column(
             modifier = Modifier
@@ -359,15 +383,24 @@ fun UserWonSelectionCampsiteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (isSelected) "Selected campsite" else "Select campsite",
+                    text = when {
+                        isFullyBooked -> "Fully booked, no dates left"
+                        isSelected -> "Selected campsite"
+                        else -> "Select campsite"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                    fontWeight = if (isSelected || isFullyBooked) FontWeight.Bold else FontWeight.Normal,
+                    color = when {
+                        isFullyBooked -> MaterialTheme.colorScheme.error
+                        isSelected -> MaterialTheme.colorScheme.onSurface
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
 
                 RadioButton(
                     selected = isSelected,
                     onClick = onSelect,
+                    enabled = !isFullyBooked,
                     colors = RadioButtonDefaults.colors(
                         selectedColor = MaterialTheme.colorScheme.onSurface,
                         unselectedColor = MaterialTheme.colorScheme.outlineVariant

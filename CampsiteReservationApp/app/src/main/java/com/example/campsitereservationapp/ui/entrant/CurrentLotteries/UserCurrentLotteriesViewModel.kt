@@ -23,7 +23,7 @@ class UserCurrentLotteriesViewModel: DatabaseModel() {
 
 
     /**
-     * Initializes lottrer lists
+     * Initializes lottery lists
      *
      * Called at the start of composable to populate the ongoingLotteries and wonLotteries lists
      *
@@ -34,15 +34,31 @@ class UserCurrentLotteriesViewModel: DatabaseModel() {
         getWonLotteries(profileID)
     }
 
+    /**
+     * Obtain a list of the lotteries
+     *
+     * Obtain from _lotteries where the waitlist contains the [profileID], the lottery is not cancelled
+     * and the lottery has not been drawn yet.
+     *
+     * @param profileID the id of the entrant. To be used to filter the lotteries to only theirs
+     */
     internal fun getOngoingLotteries(profileID: String){
         ongoingLotteries.clear()
         for(lottery in _lotteries){
-            if(profileID in lottery.waitlist && !lottery.cancelled){
+            if(profileID in lottery.waitlist && !lottery.cancelled && !lottery.drawn){
                 ongoingLotteries.add(lottery)
             }
         }
     }
 
+    /**
+     * Obtain a list of the won lotteries
+     *
+     * Obtain from _lotteries where the selectedlist contains profileID and it has not been cancelled
+     * (Has to have been drawn and so that condition is not neccessary)
+     *
+     * @param profileID the id of the entrant. Used to filter the won lotteries to only theirs
+     */
     internal fun getWonLotteries(profileID: String){
         wonLotteries.clear()
         for(lottery in _lotteries){

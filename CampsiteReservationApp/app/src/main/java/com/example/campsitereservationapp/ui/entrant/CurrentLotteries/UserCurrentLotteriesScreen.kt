@@ -157,11 +157,11 @@ fun UserCurrentLotteriesScreen(
 
         }
 
-        if (showWon) {
-            LazyColumn(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
+        LazyColumn(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            if(showWon) {
                 items(vm.wonLotteries.toList()) { lottery ->
                     UserLotteryCard(
                         lottery = lottery,
@@ -172,12 +172,7 @@ fun UserCurrentLotteriesScreen(
                     )
                 }
             }
-        }
-        if (showOngoing) {
-            LazyColumn(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
+            if(showOngoing) {
                 items(vm.ongoingLotteries.toList()) { lottery ->
                     UserLotteryCard(
                         lottery = lottery,

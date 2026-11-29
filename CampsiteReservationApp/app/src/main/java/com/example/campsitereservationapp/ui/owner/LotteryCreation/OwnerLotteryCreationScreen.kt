@@ -4,6 +4,7 @@
 package com.example.campsitereservationapp.ui.owner
 
 import com.example.campsitereservationapp.utils.endOfDay
+import com.example.campsitereservationapp.utils.toDayOnly
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -132,9 +133,13 @@ fun OwnerLotteryCreationScreen(
     val lotteryListings = selectedListings + invitedListings.filter { it.id in acceptedIDs }
     val pendingInvites = invitedListings.filter { it.id !in acceptedIDs }
 
-    val canCreate = lotteryDates.isNotEmpty() &&
+    val lotteryEnd = lotteryDates.maxOrNull()
+    val blockedBookingDays = lotteryEnd?.let { blockedBookingDays(it) }.orEmpty()
+
+    val canCreate = lotteryEnd != null &&
             selectedListings.isNotEmpty() &&
             dates.isNotEmpty() &&
+            bookingStartsAfterLottery(dates, lotteryEnd) &&
             winnersToDraw > 0 &&
             winnersToDraw < waitlistCap &&
             waitlistCap >= enrolled &&
@@ -179,7 +184,11 @@ fun OwnerLotteryCreationScreen(
                 subheader = "Set when the lottery starts and ends.",
                 infoDescription = "These dates apply to all selected campsites.",
                 dates = lotteryDates,
-                onSelection = { day -> lotteryDates = nextDateRange(lotteryDates, day) },
+                onSelection = { day ->
+                    lotteryDates = nextDateRange(lotteryDates, day)
+                    // A new lottery end can overlap booking days chosen before
+                    if (!bookingStartsAfterLottery(dates, lotteryDates.max())) dates.clear()
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -217,8 +226,11 @@ fun OwnerLotteryCreationScreen(
             //availability, one input for all campsites, stored in Lottery.dates
             InputDateScreenComponent(
                 title = "Availability for all campsites",
+                subheader = "Booking days start after the lottery ends.",
                 dates = dates,
-                removedDates = lotteryDates,
+                removedDates = blockedBookingDays,
+                enabled = lotteryEnd != null,
+                disabledText = "Choose the lottery dates first",
                 onSelection = { day ->
                     val newDates = nextDateRange(dates, day)
                     dates.clear()
@@ -648,3 +660,17 @@ fun ListingDropDownMenu(
         }
     }
 }
+
+/**
+ * Days the owner can't pick for booking: today through the last day of the lottery. Entrants book
+ * only after the draw, which happens once the lottery ends.
+ *
+ * @param lotteryEnd the last day of the lottery.
+ * @param today the current day, the first day blocked.
+ */
+internal fun blockedBookingDays(lotteryEnd: Date, today: Date = Date()): List<Date> =
+    datesBetween(today, lotteryEnd)
+
+/** True when every day in [bookingDays] falls after [lotteryEnd]. */
+internal fun bookingStartsAfterLottery(bookingDays: List<Date>, lotteryEnd: Date): Boolean =
+    bookingDays.all { it.toDayOnly().after(lotteryEnd.toDayOnly()) }
