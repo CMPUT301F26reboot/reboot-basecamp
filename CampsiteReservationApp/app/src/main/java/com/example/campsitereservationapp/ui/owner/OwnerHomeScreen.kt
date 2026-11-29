@@ -201,7 +201,7 @@ internal fun OwnerHomeContent(
     else if(showCancelFailedDialog){
         CustomDialogScreenComponent(
             onDismissRequest = { showCancelFailedDialog = false },
-            title = "Couldn't delete profile",
+            title = "Couldn't delete account",
             description = "Please try again."
         )
     }
@@ -220,7 +220,7 @@ internal fun DeleteProfileDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-        title = { Text("Delete Your Profile?") },
+        title = { Text("Delete Your Account?") },
         text = {
             Text(
                 "Warning: This action cannot be undone. You will not be able to access your account."
@@ -231,7 +231,7 @@ internal fun DeleteProfileDialog(
                 onClick = onConfirm,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) {
-                Text("DELETE PROFILE", fontWeight = FontWeight.Bold)
+                Text("DELETE ACCOUNT", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
