@@ -29,29 +29,17 @@ import com.example.campsitereservationapp.ui.theme.Gray200
 import com.example.campsitereservationapp.ui.theme.Gray50
 
 
-/**
- * Chat screen between an owner and an entrant, newest message at the bottom.
- *
- * @param yourID the profile ID of the person using the screen; their messages show on the right.
- * @param otherID the profile ID of the other person in the chat.
- * @param onBack called when the back button is tapped.
- * @param canMessage false for the admin message log: the chat is only read (found whichever
- *   user is the owner, never created) and the send box is hidden.
- * @param vm the screen's ViewModel; can be replaced for testing.
- */
 @Composable
 fun MessageScreen(
     yourID: String,
     otherID: String,
     onBack: () -> Unit,
-    canMessage: Boolean = true,
     vm: MessageScreenViewModel = viewModel()
 ){
     var listState = rememberLazyListState()
 
     LaunchedEffect(Unit) {
-        // read-only (admin): open the existing chat without ever creating one
-        if (canMessage) vm.start(yourID, otherID) else vm.viewChat(yourID, otherID)
+        vm.start(yourID, otherID)
     }
 
     LaunchedEffect(vm.messages.size) {
@@ -79,15 +67,7 @@ fun MessageScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
 
-            if (canMessage) {
-                Text("To ${vm.getName(otherID)}", fontSize = 24.sp)
-            } else {
-                // admin view: show who both people are, e.g. "Jeel (Owner)" and "Alex (Entrant)"
-                Column {
-                    Text(vm.label(yourID, otherID), fontSize = 20.sp)
-                    Text(vm.label(otherID, yourID), fontSize = 20.sp)
-                }
-            }
+            Text(vm.getName(otherID), fontSize = 24.sp)
         }
 
 
@@ -98,55 +78,43 @@ fun MessageScreen(
             state = listState
         ){
             items(vm.messages){ message ->
-                // the admin sees who sent each message; owners and entrants already know
-                val sender = if (canMessage) null else vm.label(message.senderID, message.receiverID)
                 if(message.senderID == yourID)
-                    yourMessage(message, sender)
+                    yourMessage(message)
                 else
-                    otherMessage(message, sender)
-            }
-        }
-        if(canMessage){
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.1f),
-                horizontalArrangement = Arrangement.spacedBy(5.dp)){
-                TextField(
-                    value = nextText,
-                    onValueChange = {nextText = it},
-                    modifier = Modifier.fillMaxWidth(0.7f)
-                )
-                Button(onClick = {
-                    vm.sendMessage(yourID, otherID, nextText)
-                    nextText = ""
-                },
-                    modifier = Modifier.fillMaxWidth()
-                ){
-                    Text("Send")
-                }
+                    otherMessage(message)
             }
         }
 
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight(0.1f),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)){
+            TextField(
+                value = nextText,
+                onValueChange = {nextText = it},
+                modifier = Modifier.fillMaxWidth(0.7f)
+            )
+            Button(onClick = {
+                vm.sendMessage(yourID, otherID, nextText)
+                nextText = ""
+            },
+                modifier = Modifier.fillMaxWidth()
+            ){
+                Text("Send")
+            }
+        }
     }
 }
 
-/**
- * A message bubble on the right, for messages sent by the person using the screen.
- *
- * @param message the message to show.
- * @param sender optional small label above the bubble, e.g. "Jeel (Owner)"; none if null.
- */
 @Composable
 fun yourMessage(
-    message: Message,
-    sender: String? = null
+    message: Message
 ){
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.End
+        horizontalArrangement = Arrangement.End
     ){
-        if (sender != null) Text(sender, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 10.dp))
         Box(
             modifier = Modifier
                 .padding(5.dp)
@@ -161,22 +129,14 @@ fun yourMessage(
 
 }
 
-/**
- * A message bubble on the left, for messages from the other person in the chat.
- *
- * @param message the message to show.
- * @param sender optional small label above the bubble, e.g. "Alex (Entrant)"; none if null.
- */
 @Composable
 fun otherMessage(
-    message: Message,
-    sender: String? = null
+    message: Message
 ){
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.Start
+        horizontalArrangement = Arrangement.Start
     ){
-        if (sender != null) Text(sender, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 10.dp))
         Box(
             modifier = Modifier
                 .padding(10.dp)
