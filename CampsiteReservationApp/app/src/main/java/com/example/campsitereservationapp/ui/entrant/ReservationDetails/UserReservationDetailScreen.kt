@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Dangerous
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationsViewModel
 import com.example.campsitereservationapp.ui.components.AvailabilityCalendar
+import com.example.campsitereservationapp.ui.entrant.TripOverview.canShowTripOverview
 import com.example.campsitereservationapp.ui.theme.Emerald10
 import com.example.campsitereservationapp.utils.decodeBase64Image
 import com.example.campsitereservationapp.utils.toDayOnly
@@ -77,6 +79,8 @@ import java.util.Locale
  *    user has to navigate back to see their dates.
  *
  * @param reservationId the Firestore document id of the reservation to show.
+ * @param onTripOverview called with the reservation's id when "Trip Overview" is tapped; the
+ *   button only shows for a booked ("reserved") stay that hasn't ended.
  * @param onBack called when the back button is tapped.
  * @param onChat called with the entrant's and owner's IDs when "Message Owner" is tapped;
  */
@@ -84,6 +88,7 @@ import java.util.Locale
 @Composable
 fun ReservationDetailScreen(
     reservationId: String,
+    onTripOverview: (reservationId: String) -> Unit = {},
     onBack: () -> Unit,
     onChat: (String, String) -> Unit,
     viewModel: ReservationsViewModel = viewModel()
@@ -280,6 +285,29 @@ fun ReservationDetailScreen(
                                 Text("Download CSV", fontWeight = FontWeight.Bold)
                             }
 
+                        }
+
+                        // Trip Overview: only for a booked stay that hasn't ended, so it
+                        // disappears as soon as the reservation is cancelled
+                        if (canShowTripOverview(reservation)) {
+                            Spacer(Modifier.height(8.dp))
+                            Button(
+                                onClick = { onTripOverview(reservation.id) },
+                                shape = RoundedCornerShape(16.dp),
+                                contentPadding = PaddingValues(vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Explore,
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .size(28.dp)
+                                            .padding(horizontal = 6.dp)
+                                    )
+                                    Text("Trip Overview", fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }

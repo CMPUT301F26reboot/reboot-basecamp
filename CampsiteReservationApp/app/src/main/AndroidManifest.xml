@@ -40,6 +40,10 @@
                     android:scheme="basecamp" />
             </intent-filter>
         </activity>
+        <!-- Trip Overview notifications: shows them when their alarm goes off -->
+        <receiver
+            android:name=".ui.entrant.TripOverview.TripNotificationReceiver"
+            android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -45,6 +45,7 @@ import com.example.campsitereservationapp.ui.entrant.CampsiteSearch.UserCampsite
 import com.example.campsitereservationapp.ui.entrant.CurrentLotteries.UserCurrentLotteriesScreen
 import com.example.campsitereservationapp.ui.entrant.Notifications.UserNotificationsScreen
 import com.example.campsitereservationapp.ui.entrant.ReservationDetails.ReservationDetailScreen
+import com.example.campsitereservationapp.ui.entrant.TripOverview.TripOverviewScreen
 import com.example.campsitereservationapp.ui.entrant.Reservations.UserReservationsScreen
 import com.example.campsitereservationapp.ui.entrant.WonBooking.UserWonBookingScreen
 import com.example.campsitereservationapp.ui.entrant.WonSelection.UserWonSelectionScreen
@@ -267,6 +268,26 @@ fun CampsiteReservationApp() {
                 onChat = {yourID, otherID ->
                     navController.navigate("message/$yourID/$otherID")
                 },
+                onBack = {
+                    navController.popBackStack()
+                },
+                onTripOverview = { reservationId ->
+                    navController.navigate("userTripOverview/$reservationId")
+                }
+            )
+        }
+
+        // trip companion for a booked stay: countdown, weather, directions, calendar, notifications
+        composable(
+            route = "userTripOverview/{reservationId}",
+            arguments = listOf(
+                navArgument("reservationId") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            TripOverviewScreen(
+                reservationId = entry.arguments?.getString("reservationId").orEmpty(),
                 onBack = {
                     navController.popBackStack()
                 }
