@@ -7,13 +7,6 @@
  * with [toDayOnly], and range ends are checked against [endOfDay].
  *
  * All campsites are in Alberta, so days, deadlines and displayed dates all use Alberta time
- * (UTC-6 all year), whatever time zone the phone is set to.
- *
- * Outstanding issues:
- *  - Alberta stays on UTC-6 all year now, but the time zone data on most phones still treats
- *    America/Edmonton as UTC-7 in winter, which showed times an hour behind and moved midnight
- *    dates to the day before. A fixed GMT-06:00 offset is used instead; if Alberta ever goes back
- *    to changing its clocks, this needs to change too.
  */
 package com.example.campsitereservationapp.utils
 
