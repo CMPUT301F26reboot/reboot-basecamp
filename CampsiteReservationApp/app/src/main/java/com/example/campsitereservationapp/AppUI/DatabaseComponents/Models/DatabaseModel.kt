@@ -10,6 +10,8 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lis
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import kotlin.jvm.java
@@ -36,7 +38,7 @@ open class DatabaseModel :ViewModel() {
     protected var _listings = mutableStateListOf<Listing>()
     protected var _lotteries = mutableStateListOf<Lottery>()
     protected var _profiles = mutableStateListOf<Profile>()
-    var _reservations = mutableStateListOf<Reservation>()
+    protected var _reservations = mutableStateListOf<Reservation>()
     protected var _notifications = mutableStateListOf<Notifications>()
     protected var _chats = mutableStateListOf<Chat>()
     protected var _messages = mutableStateListOf<Message>()
