@@ -7,6 +7,9 @@ import com.example.campsitereservationapp.utils.appDateFormat
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
+import com.example.campsitereservationapp.ui.entrant.WonBooking.computeBookableDays
+import com.example.campsitereservationapp.utils.toDayOnly
+import java.util.Date
 
 
 /**
@@ -56,5 +59,25 @@ class UserWonSelectionViewModel(
         return listings
     }
 
+    /**
+     * IDs of the campsites in lottery [lotteryID] with no days left to book, because every day the
+     * lottery offers is already reserved there. Uses the same rule as UserWonBookingScreen, so a
+     * campsite listed here would show no selectable dates on that screen.
+     */
+    fun fullyBookedCampsiteIDs(lotteryID: String): Set<String> {
+        val lottery = _lotteries.find { it.id == lotteryID } ?: return emptySet()
+        val lotteryDays = lottery.dates.map { it.toDayOnly() }.toSet()
+        return lottery.campsiteIDs.filter { campsiteID ->
+            computeBookableDays(lotteryDays, reservedDays(campsiteID)).isEmpty()
+        }.toSet()
+    }
+
+    /** Days already reserved at the campsite with id [campsiteID]. */
+    private fun reservedDays(campsiteID: String): Set<Date> =
+        _reservations
+            .filter { it.campsiteID == campsiteID && it.status == "reserved" }
+            .flatMap { it.dates }
+            .map { it.toDayOnly() }
+            .toSet()
 
 }

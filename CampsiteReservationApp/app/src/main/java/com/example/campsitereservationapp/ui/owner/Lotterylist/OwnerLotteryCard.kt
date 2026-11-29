@@ -47,7 +47,7 @@ import java.util.Date
  * the details and buttons that fit its [OwnerLotteryItem.status]:
  *  - Active: registration window, stay, draw rule, entrants joined, and View Entrants / Edit
  *    buttons.
- *  - Completed: stay and draw results, with Entrants and Results buttons.
+ *  - Completed: stay and draw results, with a View Entrants button (winners are listed first).
  *  - Cancelled: only the title, campsite and "Cancelled" badge.
  *
  * On a lottery the owner joined from another owner's invitation, the details also say who hosts
@@ -59,7 +59,6 @@ fun OwnerLotteryCard(
     displayButtons: Boolean,
     onViewEntrants: () -> Unit,
     onEdit: () -> Unit,
-    onViewResults: () -> Unit,
     modifier: Modifier = Modifier,
     onWithdraw: () -> Unit = {}
 ) {
@@ -92,10 +91,7 @@ fun OwnerLotteryCard(
                 LotteryStatus.COMPLETED -> {
                     CompletedDetails(lottery)
                     if(displayButtons) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            SecondaryButton("Entrants", onViewEntrants, Modifier.weight(1f))
-                            SecondaryButton("Results", onViewResults, Modifier.weight(1f))
-                        }
+                        SecondaryButton("View Entrants (${lottery.entrantCount})", onViewEntrants, Modifier.fillMaxWidth())
                     }
                 }
                 LotteryStatus.CANCELLED -> Unit

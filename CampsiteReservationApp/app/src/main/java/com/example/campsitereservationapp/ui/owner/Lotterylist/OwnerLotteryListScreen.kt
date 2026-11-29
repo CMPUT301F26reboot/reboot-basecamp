@@ -52,7 +52,6 @@ import java.util.Date
  * @param onCreateLottery event -> navigate to lottery creation.
  * @param onViewEntrants event -> navigate to the entrants of the lottery with the given ID.
  * @param onEditLottery event -> navigate to editing the lottery with the given ID.
- * @param onViewResults event -> navigate to the draw results of the lottery with the given ID.
  * @param onViewInvitations event -> navigate to the invitations from other owners.
  *
  * When other owners have invited this owner's campsites to their lotteries, a banner links to
@@ -66,7 +65,6 @@ fun OwnerLotteryListScreen(
     onCreateLottery: () -> Unit,
     onViewEntrants: (String) -> Unit,
     onEditLottery: (String) -> Unit,
-    onViewResults: (String) -> Unit,
     onViewInvitations: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OwnerLotteryListViewModel = viewModel()
@@ -82,7 +80,6 @@ fun OwnerLotteryListScreen(
         onCreateLottery = onCreateLottery,
         onViewEntrants = onViewEntrants,
         onEditLottery = onEditLottery,
-        onViewResults = onViewResults,
         modifier = modifier,
         invitationCount = viewModel.invitations(ownerId).size,
         onViewInvitations = onViewInvitations,
@@ -156,7 +153,6 @@ fun OwnerLotteryListContent(
     onCreateLottery: () -> Unit,
     onViewEntrants: (String) -> Unit,
     onEditLottery: (String) -> Unit,
-    onViewResults: (String) -> Unit,
     modifier: Modifier = Modifier,
     invitationCount: Int = 0,
     onViewInvitations: () -> Unit = {},
@@ -214,7 +210,6 @@ fun OwnerLotteryListContent(
                     displayButtons = true,
                     onViewEntrants = { onViewEntrants(lottery.id) },
                     onEdit = { onEditLottery(lottery.id) },
-                    onViewResults = { onViewResults(lottery.id) },
                     onWithdraw = { onWithdraw(lottery) },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
