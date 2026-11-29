@@ -22,7 +22,7 @@ import com.example.campsitereservationapp.utils.isValidPhoneNumber
  */
 class UserSignUpViewModel : ProfileCreatingViewModel() {
 
-    /** The text in each field of the form. */
+    /** The text in the Name field. */
     var name by mutableStateOf("")
 
     /** The text in the Email Address field. */
@@ -113,13 +113,5 @@ class UserSignUpViewModel : ProfileCreatingViewModel() {
             else "Enter a valid phone number"
 
         return listOf(nameError, emailError, phoneNumberError).all { it == null }
-    }
-
-    private companion object {
-        /** Text with no spaces, one @, and a dot in the domain, e.g. alex@example.com */
-        val EMAIL_FORMAT = Regex("""^[^\s@]+@[^\s@]+\.[^\s@]+$""")
-
-        /** Digits with optional +, spaces, dashes, dots and brackets, e.g. +1 (403) 555-0199 */
-        val PHONE_FORMAT = Regex("""^\+?(?:[\s().-]*\d){10,15}[\s().-]*$""")
     }
 }

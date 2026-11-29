@@ -1,8 +1,16 @@
+/**
+ * This file contains the AdminBrowseProfileViewModel, which lets an admin search profiles, show
+ * only campsite owners, and delete a profile or its picture.
+ */
 package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
+import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsiteViewModel
 import com.example.campsitereservationapp.ui.Admin.BrowseComponents.notFinished
 import com.google.firebase.firestore.FieldValue
 import java.util.Date
@@ -10,8 +18,15 @@ import java.util.Date
 /**
  * ViewModel for Browsing Profiles, basically a copy of AdminBrowseCampsiteViewModel
  * UserCampsiteSearchViewModel as for how search is done
+ *
+ * Deleting a campsite owner also deletes their campsites, so policy violators are fully
+ * removed (US 03.07.01).
+ *
+ * @param campsiteModel used to delete a removed owner's campsites the same way an admin
+ *   deleting a campsite does; can be replaced for testing.
  */
 class AdminBrowseProfileViewModel(
+    val campsiteModel: AdminBrowseCampsiteViewModel = AdminBrowseCampsiteViewModel()
 ): DatabaseModel() {
 
     //access viewmodel modified variables
@@ -24,21 +39,35 @@ class AdminBrowseProfileViewModel(
     val profileCount: Int
         get() = _profiles.size
 
+    /** True when only campsite owner profiles are shown (the Owners tab). */
+    var ownersOnly by mutableStateOf(false)
+        private set
+
     /** Runs the last search again, e.g. once profiles have loaded from Firestore. */
     fun refreshSearch() {
         profileSearch(lastKeyword)
     }
 
     /**
-     * Searches for profiles based on name
+     * Switches between showing every profile and only campsite owners.
      *
-     * @param [keyword] string typed into search bar which is used to do a prefix query on the names of each campsite
+     * @param enabled true to show only owners, false to show everyone.
+     */
+    fun showOwnersOnly(enabled: Boolean) {
+        ownersOnly = enabled
+        refreshSearch()
+    }
+
+    /**
+     * Searches for profiles based on name. While [ownersOnly] is on, only campsite owners are shown.
+     *
+     * @param [keyword] string typed into search bar which is used to do a prefix query on the names of each profile
      */
     fun profileSearch(keyword:String){
         lastKeyword = keyword
         _searchResults.clear()
         for (profile in _profiles){
-            if(meetsKeywordRequirements(keyword, profile))
+            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || profile.role == "Owner"))
             {
                 _searchResults.add(profile)
             }
@@ -46,8 +75,11 @@ class AdminBrowseProfileViewModel(
     }
 
     /**
-     * Deletes profile
+     * Deletes profile, then takes them off waitlists, cancels their unfinished reservations, and
+     * deletes any campsites they own.
      * @param profile what Profile is being deleted
+     * @param onSuccess action if deletion successful
+     * @param onFailure action if deletion not successful
      */
     fun profileDelete(
         profile: Profile,
@@ -61,6 +93,7 @@ class AdminBrowseProfileViewModel(
                 _searchResults.remove(profile)
                 removeFromWaitlists(profile.id)
                 cancelReservations(profile.id)
+                removeListings(profile.id)
                 onSuccess()
             }
             .addOnFailureListener {
@@ -68,12 +101,6 @@ class AdminBrowseProfileViewModel(
             }
     }
 
-    /**
-     * Takes a deleted profile off every lottery waitlist, like a user deleting their own profile
-     * does, so they can't be drawn as a winner.
-     *
-     * @param profileId the deleted profile.
-     */
     /**
      * Cancels every reservation of a deleted profile that hasn't finished, upcoming or happening
      * now, as if the account never existed. Finished stays are left as the owner's history.
@@ -90,6 +117,12 @@ class AdminBrowseProfileViewModel(
             }
     }
 
+    /**
+     * Takes a deleted profile off every lottery waitlist, like a user deleting their own profile
+     * does, so they can't be drawn as a winner.
+     *
+     * @param profileId the deleted profile.
+     */
     private fun removeFromWaitlists(profileId: String) {
         _lotteries.filter { profileId in it.waitlist }.forEach { lottery ->
             lotteriesRef.document(lottery.id).update("waitlist", FieldValue.arrayRemove(profileId))
@@ -97,8 +130,23 @@ class AdminBrowseProfileViewModel(
     }
 
     /**
+     * Deletes every campsite the deleted profile owns, so a removed owner's campsites no longer
+     * show to entrants (US 03.07.01).
+     *
+     * @param profileId the deleted profile.
+     */
+    private fun removeListings(profileId: String) {
+        // uses the campsite delete so their lotteries and upcoming reservations get cleaned up too
+        _listings.filter { it.ownerID == profileId }.forEach { listing ->
+            campsiteModel.campsiteDelete(listing, onSuccess = {}, onFailure = {})
+        }
+    }
+
+    /**
      * Deletes Profile Picture
      * @param profile what profile pfp belongs to
+     * @param onSuccess action if deletion successful
+     * @param onFailure action if deletion not successful
      */
     fun profilePictureDelete(
         profile: Profile,
