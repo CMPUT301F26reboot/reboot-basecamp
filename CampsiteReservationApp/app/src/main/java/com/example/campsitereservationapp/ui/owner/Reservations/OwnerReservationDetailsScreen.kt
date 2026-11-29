@@ -4,7 +4,7 @@
  * Role: View layer for an owner inspecting one reservation on their campsite. It shows
  * the campsite, the guest and their contact details, and the stay dates, with buttons
  * to message the guest or reject the reservation. All data comes from
- * OwnerReservationsViewModel. (US 02.08.01, US 02.07.01, US 02.07.02, US 02.07.03)
+ * OwnerReservationDetailsViewModel. (US 02.08.01, US 02.07.01, US 02.07.02, US 02.07.03)
  *
  * Outstanding issues:
  *  - Screen descriptions page shows a guest count, but there is no implementation to
@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
-import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerReservationsViewModel
 import com.example.campsitereservationapp.utils.appCalendar
 import com.example.campsitereservationapp.utils.appDateFormat
 import com.example.campsitereservationapp.utils.decodeBase64Image
@@ -60,7 +59,7 @@ fun OwnerReservationDetailsScreen(
     reservationId: String,
     onBack: () -> Unit,
     onMessageGuest: (String) -> Unit,
-    viewModel: OwnerReservationsViewModel = viewModel()
+    viewModel: OwnerReservationDetailsViewModel = viewModel()
 ) {
     val reservation = viewModel.allReservations.firstOrNull { it.id == reservationId }
     val listing = reservation?.let { viewModel.listingFor(it) }

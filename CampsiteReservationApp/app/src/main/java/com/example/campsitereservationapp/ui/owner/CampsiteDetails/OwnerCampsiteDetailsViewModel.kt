@@ -1,22 +1,17 @@
 /*
- * OwnerReservationsViewModel.kt
+ * OwnerCampsiteDetailsViewModel.kt
  *
- * Role: ViewModel (MVVM) behind OwnerCampsiteDetailsScreen and OwnerReservationDetailsScreen. It extends the shared
+ * Role: ViewModel (MVVM) behind OwnerCampsiteDetailsScreen. It extends the shared
  * ReservationsViewModel (which holds the Firestore-backed lists and the selected
- * ReservationFilter) and adds the owner-specific queries the screens need:
+ * ReservationFilter) and adds the owner-specific queries the screen needs:
  * look up one campsite, list/filter its reservations, count its bookings, collect its
- * booked nights, find a guests name and profile.
- *
- * Outstanding issues:
- *
+ * booked nights, and find a guests name.
  */
 
 
 package com.example.campsitereservationapp.ui.owner.CampsiteDetails
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationsViewModel
@@ -33,7 +28,7 @@ import java.util.Date
  * changed with 'onFilterSelected', only [getFilteredReservations] depends on it.
  */
 
-class OwnerReservationsViewModel : ReservationsViewModel() {
+class OwnerCampsiteDetailsViewModel : ReservationsViewModel() {
 
     /**
      * Finds a campsite by id.
@@ -117,36 +112,6 @@ class OwnerReservationsViewModel : ReservationsViewModel() {
      */
     fun getBookedReservationCount(listingId: String): Int {
         return allReservations.count { it.campsiteID == listingId && it.status == "reserved" }
-    }
-    /**
-     * Finds a guest's profile, used for their picture and contact details.
-     *
-     * @param entrantId id of the guest's profile.
-     * @return the matching profile, or null if no loaded profile has that id.
-     */
-    fun getGuestProfile(entrantId: String): Profile? =
-        _profiles.firstOrNull { it.id == entrantId }
-
-    /**
-     * Rejects a reservation and notifies the guest.
-     *
-     * @param reservation the reservation to reject.
-     */
-    fun rejectReservation(reservation: Reservation) {
-        if (isCancelling) return
-        cancelReservation(reservation.id)
-
-        notificationsRef.add(
-            Notifications(
-                recipientIds = listOf(reservation.entrantID),
-                type = "reserveCancel",
-                subject = "Reservation Rejected",
-                message = "Your reservation ${reservation.campName} was rejected by the owner. " +
-                        "Please click this notification to view the cancelled reservation " +
-                        "or download the CSV",
-                reservationId = reservation.id
-            )
-        )
     }
 }
 
