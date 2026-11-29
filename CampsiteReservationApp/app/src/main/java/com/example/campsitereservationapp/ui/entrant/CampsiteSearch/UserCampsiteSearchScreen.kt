@@ -90,7 +90,7 @@ fun UserCampsiteSearchScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    StepperButton(symbol = "−", contentDescription = "Decrease occupancy", onClick = { occupancy-- })
+                    StepperButton(symbol = "−", contentDescription = "Decrease occupancy", onClick = { if (occupancy > 0) occupancy-- })
                     Text("$occupancy")
                     StepperButton(symbol = "+", contentDescription = "Increase occupancy", onClick = { occupancy++ })
                 }
