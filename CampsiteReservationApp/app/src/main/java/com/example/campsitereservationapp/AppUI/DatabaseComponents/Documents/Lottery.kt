@@ -1,5 +1,5 @@
 /**
- * This file hold the lottery data class, it hold all information for a lottery
+ * This file holds the lottery data class, it holds all information for a lottery
  */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents
 
