@@ -172,7 +172,7 @@ fun AdminReviewsScreen(
  * @param onRemoveReview called when the admin taps "Remove Review".
  */
 @Composable
-private fun ReviewCard(
+internal fun ReviewCard(
     review: Review,
     onRemoveRating: () -> Unit,
     onRemoveReview: () -> Unit
