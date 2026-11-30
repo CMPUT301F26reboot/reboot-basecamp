@@ -1,5 +1,5 @@
 /**
- * This file hold the Listing data class, it stores all information about a Listing/Campsitre
+ * This file holds the Listing data class, it stores all information about a Listing/Campsite
  */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents
 

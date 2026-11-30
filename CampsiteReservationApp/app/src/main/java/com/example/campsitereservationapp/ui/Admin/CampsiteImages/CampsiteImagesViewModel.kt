@@ -7,6 +7,7 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lis
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.google.firebase.firestore.FieldValue
 
+/** Lets an admin view a campsite's photos and delete one that breaks the app's policies. */
 class CampsiteImagesViewModel: DatabaseModel() {
 
     /**

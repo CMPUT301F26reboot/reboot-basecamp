@@ -16,6 +16,10 @@ import com.example.campsitereservationapp.ui.entrant.ReservationDetails.Reservat
 import com.example.campsitereservationapp.ui.theme.CampsiteReservationTheme
 import com.example.campsitereservationapp.utils.getDeviceId
 
+/**
+ * The app's only activity. Sets up phone notifications, then shows [CampsiteReservationApp]
+ * inside the app's theme.
+ */
 class MainActivity : ComponentActivity() {
 
     // Asks the user to allow notifications (Android 13+). The result isn't needed:

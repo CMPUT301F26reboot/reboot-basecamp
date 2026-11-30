@@ -1,6 +1,12 @@
 /**
  * This file holds the TripOverviewScreen, the trip companion for a booked stay: a countdown,
  * the weather for the stay, directions, adding the trip to the calendar, and trip notifications.
+ *
+ * AI use:
+ * - Q: How do I make the weather section simple and eye-catching 0 give me ideas?
+ *   A: A row of day tiles with an icon, high/low, rain chance and wind, plus one packing tip.
+ * - Q: How do I add the trip to the phone's calendar?
+ *   A: Open the calendar app with an Intent.ACTION_INSERT event; it needs no permission.
  */
 package com.example.campsitereservationapp.ui.entrant.TripOverview
 

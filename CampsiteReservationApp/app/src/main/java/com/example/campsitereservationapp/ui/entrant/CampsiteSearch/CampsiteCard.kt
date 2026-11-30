@@ -1,3 +1,6 @@
+/**
+ * This file holds the Campsite Card shown in the entrant's campsite search results.
+ */
 package com.example.campsitereservationapp.ui.entrant.CampsiteSearch
 
 import androidx.compose.foundation.layout.Column

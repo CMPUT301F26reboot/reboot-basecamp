@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerCampsiteDetailsScreen.kt
  *
  * Role: View layer for an owner inspecting one of their

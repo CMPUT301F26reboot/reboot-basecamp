@@ -1,9 +1,7 @@
-// Owner notifications screen. Displays the UI for the notifications screen, where the owner
-// can search for the notifications they sent, and click them to go to the send notification screen
-// for that lottery
-
 /**
- * Owner Notifications screen —
+ * Owner notifications screen. Displays the UI for the notifications screen, where the owner
+ * can search for the notifications they sent, and click them to go to the send notification screen
+ * for that lottery.
  *
  * US 02.10.02 (Campsite Owner Sent Notifications Log)
  *

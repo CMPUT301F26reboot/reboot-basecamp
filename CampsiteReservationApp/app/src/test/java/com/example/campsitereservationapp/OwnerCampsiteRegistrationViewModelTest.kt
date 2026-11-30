@@ -1,4 +1,4 @@
-/* This file contains the test for OwnerCampsiteDetails
+/** This file contains the tests for OwnerCampsiteRegistrationViewModel
  * AI use:
  * - Q: How do I test ViewModels that connect to Firebase when they're created?
  *   A: Plain JUnit for the models; MockK to mock Firebase.firestore for the ViewModels.
@@ -11,6 +11,7 @@ package com.example.campsitereservationapp
 import android.content.Context
 import android.net.Uri
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.ui.owner.CampsiteRegister.OwnerCampsiteRegistrationViewModel
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -18,7 +19,10 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.EventListener
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.firestore
 import io.mockk.every
 import io.mockk.mockk
@@ -50,6 +54,15 @@ class OwnerCampsiteRegistrationViewModelTest {
 
     private lateinit var listingsRef: CollectionReference
     private lateinit var viewModel: OwnerCampsiteRegistrationViewModel
+    private var profilesListener: EventListener<QuerySnapshot>? = null
+
+    /** Loads the owner's profile into the ViewModel, as if Firestore's listener had fired. */
+    private fun deliverOwnerProfile(name: String) {
+        val owner = Profile(name = name, deviceId = ownerId).apply { id = ownerId }
+        val doc = mockk<DocumentSnapshot> { every { toObject(Profile::class.java) } returns owner }
+        val snapshot = mockk<QuerySnapshot> { every { documents } returns listOf(doc) }
+        profilesListener!!.onEvent(snapshot, null)
+    }
 
     @Before
     fun setUp() {
@@ -57,6 +70,13 @@ class OwnerCampsiteRegistrationViewModelTest {
         val db = mockk<FirebaseFirestore>(relaxed = true)
         listingsRef = mockk(relaxed = true)
         every { db.collection("Listings") } returns listingsRef
+        // keeps the Profiles listener so a test can load the owner's profile
+        val profilesRef = mockk<CollectionReference>(relaxed = true)
+        every { db.collection("Profiles") } returns profilesRef
+        every { profilesRef.addSnapshotListener(any<EventListener<QuerySnapshot>>()) } answers {
+            profilesListener = firstArg()
+            mockk(relaxed = true)
+        }
         mockkStatic("com.google.firebase.firestore.FirestoreKt")
         every { Firebase.firestore } returns db
 
@@ -150,6 +170,18 @@ class OwnerCampsiteRegistrationViewModelTest {
         assertEquals(2, written.captured.maxOccupancy)
         assertEquals(ownerId, written.captured.ownerID)
         assertEquals(listOf("Lakefront"), written.captured.tags)
+    }
+
+    @Test
+    fun publish_validForm_shouldSaveOwnerNameFromProfile() {
+        val written = slot<Listing>()
+        deliverOwnerProfile("Priya Sharma")
+        fillInRequiredFields()
+
+        viewModel.publish(ownerId, context)
+
+        verify(timeout = 2_000) { listingsRef.add(capture(written)) }
+        assertEquals("Priya Sharma", written.captured.ownerName)
     }
 
     @Test

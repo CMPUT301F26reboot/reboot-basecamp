@@ -60,10 +60,6 @@ import com.example.campsitereservationapp.ui.owner.WaitList.OwnerWaitlistScreen
 import com.example.campsitereservationapp.utils.getDeviceId
 import java.util.Date
 
-// We do not have Compasables for the navController.navigate's that are in comments
-// They are just commented there as placeholders, the route name may change depending on
-// what the respective composable route name is.
-
 
 /**
  * Sign-up route. Sign-up forwards at once when the device already has a profile.
@@ -93,6 +89,10 @@ internal fun homeRouteFor(isAdmin: Boolean, role: String, scannedListingId: Stri
     else -> "userHome"
 }
 
+/**
+ * The app's navigation graph. Holds every screen's route, starts at sign-up, and decides where
+ * each screen's buttons and back buttons go.
+ */
 @Composable
 fun CampsiteReservationApp() {
     val navController = rememberNavController()

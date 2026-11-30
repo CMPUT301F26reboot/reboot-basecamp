@@ -1,8 +1,6 @@
-// Model for User Notifications. Handles the notification searching by keyword for specific user,
-// marking notifications as viewed, and turning notifications on or off. KDocs written by Claude Opus 5.5, 2026/11/23
-
 /**
- * UserNotificationsViewModel.kt
+ * Model for User Notifications. Handles the notification searching by keyword for specific user,
+ * marking notifications as viewed, and turning notifications on or off. KDocs written by Claude Opus 5.5, 2026/11/23
  *
  * ViewModel for the entrant's Notifications screen. Filters the live Notifications collection
  * (inherited from DatabaseModel) down to the current entrant, searches it by keyword,

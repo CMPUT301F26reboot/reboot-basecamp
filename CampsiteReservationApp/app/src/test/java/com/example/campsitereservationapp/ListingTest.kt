@@ -1,6 +1,6 @@
 /**
  * This file tests the Listing Class
- * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
+ * AI use:
  * - AI code assist in Android Studio was used while coding, mainly tab autocomplete.
  */
 package com.example.campsitereservationapp

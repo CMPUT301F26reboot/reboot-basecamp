@@ -1,5 +1,5 @@
 /**
- * This file hold the notifications data class, it hold all information for a notification
+ * This file holds the notifications data class, it holds all information for a notification
  */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents
 

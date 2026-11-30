@@ -4,6 +4,12 @@
  *
  * The network call runs in [OpenMeteoWeatherProvider]; building the link, reading the answer,
  * and naming the weather are plain functions so they can be unit tested without the network.
+ *
+ * AI use:
+ * - Q: Where do I get a weather API for the campsite forecast?
+ *   A: Open-Meteo is free and needs no API key; ask for daily weather_code, high, low, rain
+ *      chance and wind with timezone=auto.
+ * - Claude helped  write the KDoc comments.
  */
 package com.example.campsitereservationapp.ui.entrant.TripOverview
 

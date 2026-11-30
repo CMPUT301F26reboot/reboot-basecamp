@@ -7,7 +7,7 @@
  *      back to the screen with an onLocationPicked callback.
  * - AI code assist in Android Studio was used while coding, mainly tab autocomplete.
  */
-package com.example.campsitereservationapp.ui.owner.campsitedetails
+package com.example.campsitereservationapp.ui.owner.CampsiteRegister
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +35,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.campsitereservationapp.Map.GeocodingViewModel
 import com.example.campsitereservationapp.Map.MapScreenComponent
 import com.example.campsitereservationapp.Map.MapViewModel
-import com.example.campsitereservationapp.ui.owner.CampsiteRegister.SectionHeader
 import com.google.firebase.firestore.GeoPoint
 
 private const val DEFAULT_LATITUDE = 51.1784

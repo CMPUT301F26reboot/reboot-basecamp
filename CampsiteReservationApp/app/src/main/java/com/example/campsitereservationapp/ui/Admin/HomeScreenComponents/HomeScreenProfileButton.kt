@@ -16,6 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+/**
+ * The profile button in the bottom-left corner of a home screen.
+ *
+ * @param onProfileClick called when the button is tapped.
+ */
 @Composable
 fun HomeScreenProfileButton(
     onProfileClick: () -> Unit

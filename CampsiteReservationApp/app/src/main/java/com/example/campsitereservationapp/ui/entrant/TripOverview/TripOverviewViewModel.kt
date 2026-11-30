@@ -1,6 +1,11 @@
 /**
  * This file holds the ViewModel for the TripOverviewScreen: it finds the reservation and its
  * campsite, and loads the weather forecast for the stay.
+ *
+ * AI use:
+ * - Q: Does the weather update as the trip gets closer?
+ *   A: Yes, it's fetched fresh each time the screen opens, for booked days within 14 days.
+ * - Claude helped write this file and its KDoc comments.
  */
 package com.example.campsitereservationapp.ui.entrant.TripOverview
 

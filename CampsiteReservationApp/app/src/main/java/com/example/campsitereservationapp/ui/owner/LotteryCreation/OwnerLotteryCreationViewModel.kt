@@ -1,5 +1,15 @@
 /**
  * This file contains the ViewModel of the Owner Lottery Creation Screen
+ *
+ * AI use:
+ * - Q: An owner can only pick their own campsites. How should one owner add other owners'
+ *      campsites to a lottery (US 02.04.08)?
+ *   A: Save the other owners' campsites as pending on the lottery; each owner accepts or
+ *      declines, and only accepted campsites join.
+ * - Claude helped with parts of this code.
+ *
+ * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-03_OwnerLotteryCreation.md
+ * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-04_OwnerLotteryCreationP2.md
  */
 package com.example.campsitereservationapp.ui.owner
 
@@ -19,6 +29,7 @@ import kotlin.collections.List
 class OwnerLotteryCreationViewModel: DatabaseModel(
 ){
 
+    /** Campsites belonging to [ownerID], which they can add to their lottery directly. */
     fun getOwnerListings(ownerID: String): List<Listing>{
         return _listings.filter { it.ownerID == ownerID }
     }

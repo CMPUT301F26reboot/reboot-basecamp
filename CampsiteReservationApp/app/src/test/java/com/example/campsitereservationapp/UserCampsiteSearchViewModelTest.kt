@@ -1,7 +1,7 @@
 /**
  * This file tests UserCampsiteSearchViewModel
  *
- * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
+ * AI use:
  * - Q: How do I test ViewModels that connect to Firebase when they're created?
  *   A: Plain JUnit for the models; MockK to mock Firebase.firestore for the ViewModels.
  * - Some of the mock tests were written using Claude's output: the shared MockFirestore.kt helper

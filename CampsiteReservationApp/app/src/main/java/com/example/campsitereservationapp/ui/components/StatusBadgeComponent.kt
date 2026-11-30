@@ -1,5 +1,6 @@
 /**
- * This file holds a reusable UI that displays the status of the profile
+ * This file holds a reusable badge that shows a short status, e.g. a lottery's status or a
+ * profile's role
  */
 package com.example.campsitereservationapp.ui.components
 

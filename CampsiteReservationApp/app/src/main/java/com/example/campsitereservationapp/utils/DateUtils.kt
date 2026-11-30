@@ -1,4 +1,4 @@
-/*
+/**
  * DateUtils.kt
  *
  * The one definition of "a day" used across the app. Firestore stores every Date as a UTC
