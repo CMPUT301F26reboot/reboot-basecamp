@@ -1,5 +1,5 @@
-/*
- * OwnerReservationsDetailsViewModel.kt
+/**
+ * OwnerReservationDetailsViewModel.kt
  *
  * Role: ViewModel (MVVM) behind OwnerReservationDetailsScreen. It extends the shared
  * ReservationsViewModel (which holds the Firestore-backed list) and adds the owner-specific queries the screen needs:

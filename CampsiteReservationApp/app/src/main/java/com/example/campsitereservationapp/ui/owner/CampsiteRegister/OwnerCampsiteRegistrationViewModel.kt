@@ -1,5 +1,6 @@
 /**
- * This file contains the viewModel for the Campsite Details View Model
+ * This file contains the ViewModel for the Owner Campsite Registration screen, used to register a
+ * new campsite or edit an existing one
  * AI use:
  * - Q: How do I keep Publish disabled until the form is valid?
  *   A: A computed canPublish (name and address filled, not already publishing) bound to enabled.
@@ -29,17 +30,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Holds the campsite form (photos, name, address, guests, description, rules, tags and map
+ * location), fills it from an existing listing when editing, and publishes it as a new Listing or
+ * saves the changes to the existing one.
+ */
 class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
 
+    /** The ID of the listing being edited, or null when registering a new campsite. */
     var editingListingId by mutableStateOf<String?>(null)
         private set
 
+    /** True when editing an existing listing rather than registering a new one. */
     val isEditing: Boolean
         get() = editingListingId != null
 
+    /** True while the listing being edited is loading from Firestore. */
     var isLoading by mutableStateOf(false)
         private set
 
+    /** Photos already saved on the listing being edited (Base64 text). */
     var existingPhotos by mutableStateOf<List<String>>(emptyList())
         private set
 
@@ -47,16 +57,30 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
     var photos by mutableStateOf<List<Uri>>(emptyList())
         private set
 
+    /** The campsite's name. */
     var siteName by mutableStateOf("")
+
+    /** The campsite's address. */
     var location by mutableStateOf("")
+
+    /** The most guests allowed, at least [MIN_OCCUPANCY]. */
     var maxOccupancy by mutableStateOf(MIN_OCCUPANCY)
         private set
+
+    /** The campsite's description. */
     var overview by mutableStateOf("")
+
+    /** The campsite's rules. */
     var rules by mutableStateOf("")
+
+    /** True if entrants must accept the rules before booking. */
     var rulesAcceptanceRequired by mutableStateOf(true)
+
+    /** The campsite's tags, e.g. "Lakeside". */
     var tags by mutableStateOf<List<String>>(emptyList())
         private set
 
+    /** The campsite's map location; 0, 0 means not set. */
     var geoLocation by mutableStateOf(Listing().geoLocation)
         private set
 
@@ -81,6 +105,11 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
     val canPublish: Boolean
         get() = siteName.isNotBlank() && location.isNotBlank() && !isPublishing && !isLoading
 
+    /**
+     * Switches the form to editing [listingId] and fills it from Firestore.
+     *
+     * @param listingId the listing to edit.
+     */
     fun loadListing(listingId: String) {
         if (editingListingId == listingId) return
         editingListingId = listingId
@@ -98,6 +127,7 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
             }
     }
 
+    /** Copies [listing]'s details into the form. */
     private fun fillFrom(listing: Listing) {
         siteName = listing.name
         location = listing.address
@@ -116,33 +146,49 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
         photos = (photos + uris).distinct().take(MAX_PHOTOS - existingPhotos.size)
     }
 
+    /** Removes a newly picked photo. */
     fun removePhoto(uri: Uri) {
         photos = photos - uri
     }
 
+    /** Removes a photo already saved on the listing being edited. */
     fun removeExistingPhoto(photo: String) {
         existingPhotos = existingPhotos - photo
     }
 
+    /** Adds one to the max guests. */
     fun incrementOccupancy() {
         maxOccupancy += 1
     }
 
+    /** Takes one off the max guests, but not below [MIN_OCCUPANCY]. */
     fun decrementOccupancy() {
         if (maxOccupancy > MIN_OCCUPANCY) maxOccupancy -= 1
     }
+
+    /** Adds a tag, trimmed; blank tags and repeats are ignored. */
     fun addTag(tag: String) {
         val trimmed = tag.trim()
         if (trimmed.isNotEmpty() && trimmed !in tags) tags = tags + trimmed
     }
 
+    /** Removes a tag. */
     fun removeTag(tag: String) {
         tags = tags - tag
     }
+
+    /** Clears [errorMessage] once the screen has shown it. */
     fun clearError() {
         errorMessage = null
     }
 
+    /**
+     * Turns the new photos into Base64 text, then saves the form: as a new Listing, or as changes
+     * to the listing being edited. Does nothing unless [canPublish].
+     *
+     * @param ownerId the owner's profile ID, saved on a new listing.
+     * @param context used to read the picked photos.
+     */
     fun publish(ownerId: String, context: Context) {
         if (!canPublish) return
         isPublishing = true
@@ -165,6 +211,7 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
         }
     }
 
+    /** Adds the form to Firestore as a new Listing. */
     private fun saveListing(ownerId: String, encodedPhotos: List<String>) {
         val listing = Listing(
             name = siteName.trim(),
@@ -190,6 +237,7 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
             }
     }
 
+    /** Saves the form's fields to the existing listing, keeping its owner, rating and reviews. */
     private fun updateListing(listingId: String, photoUrls: List<String>) {
         val changes = mapOf(
             "name" to siteName.trim(),

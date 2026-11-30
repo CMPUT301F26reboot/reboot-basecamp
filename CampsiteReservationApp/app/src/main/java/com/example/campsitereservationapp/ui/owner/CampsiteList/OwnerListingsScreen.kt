@@ -1,6 +1,6 @@
 /**
  * This file is the UI component of the Owner Listing Screen
- * it uses the ListingViewModel as it's viewModel
+ * it uses the ListingViewModel as its viewModel
  *
  * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
  * - Q: How do I find only this owner's campsites?
@@ -54,9 +54,6 @@ import com.example.campsitereservationapp.qrcode.CampsiteQrDialog
  * @param onRegisterNew - event -> navigate to Campsite Creation
  * @param onDetails -> event -> navigate to details of selected campsite
  * @param modifier [Modifier] to be applied to the root composable of the screen layout.
- * Outstanding issues:
- *  - Ratings aren't collected by the app yet; the number shown is just existing data hardcoded in to firebase.
- *  - Tapping Details doesn't open a campsite details view yet.
  */
 @Composable
 fun OwnerListingsScreen(

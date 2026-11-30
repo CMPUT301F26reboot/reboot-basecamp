@@ -1,4 +1,4 @@
-/** This file contains the UI Screen for campsite details
+/** This file contains the UI Screen for registering or editing a campsite
  *
  * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
  * - Q: Should screens connect to Firebase directly, or use getters and setters? I was worried my

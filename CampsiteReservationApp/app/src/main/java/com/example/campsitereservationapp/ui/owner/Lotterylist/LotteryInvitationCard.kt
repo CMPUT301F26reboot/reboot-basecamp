@@ -1,3 +1,7 @@
+/**
+ * This file holds the Lottery Invitation Card used in OwnerLotteryInvitationsScreen, which shows
+ * an invitation from another owner to add a campsite to their lottery, with Accept and Decline buttons.
+ */
 package com.example.campsitereservationapp.ui.owner.Lotterylist
 
 import androidx.compose.foundation.BorderStroke

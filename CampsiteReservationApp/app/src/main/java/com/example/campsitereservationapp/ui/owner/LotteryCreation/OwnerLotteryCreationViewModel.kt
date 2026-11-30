@@ -19,6 +19,7 @@ import kotlin.collections.List
 class OwnerLotteryCreationViewModel: DatabaseModel(
 ){
 
+    /** Campsites belonging to [ownerID], which they can add to their lottery directly. */
     fun getOwnerListings(ownerID: String): List<Listing>{
         return _listings.filter { it.ownerID == ownerID }
     }
