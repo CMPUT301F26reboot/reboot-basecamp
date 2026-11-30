@@ -8,8 +8,8 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Cha
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
-import com.example.campsitereservationapp.ui.Admin.AdminMessage.chatRoleOf
-import com.example.campsitereservationapp.ui.Admin.AdminMessage.nameWithRole
+import com.example.campsitereservationapp.ui.admin.AdminMessage.chatRoleOf
+import com.example.campsitereservationapp.ui.admin.AdminMessage.nameWithRole
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.ListenerRegistration

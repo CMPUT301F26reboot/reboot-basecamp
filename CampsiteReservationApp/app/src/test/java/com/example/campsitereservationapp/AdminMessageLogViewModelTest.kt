@@ -13,7 +13,7 @@ package com.example.campsitereservationapp
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Chat
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
-import com.example.campsitereservationapp.ui.Admin.AdminMessage.AdminMessageLogViewModel
+import com.example.campsitereservationapp.ui.admin.AdminMessage.AdminMessageLogViewModel
 import com.google.firebase.Timestamp
 import org.junit.After
 import org.junit.Assert.assertEquals
