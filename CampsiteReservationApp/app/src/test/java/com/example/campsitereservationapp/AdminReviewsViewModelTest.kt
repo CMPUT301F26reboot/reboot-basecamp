@@ -13,7 +13,7 @@ package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Review
-import com.example.campsitereservationapp.ui.Admin.Reviews.AdminReviewsViewModel
+import com.example.campsitereservationapp.ui.admin.Reviews.AdminReviewsViewModel
 import com.google.firebase.firestore.DocumentReference
 import io.mockk.every
 import io.mockk.mockk

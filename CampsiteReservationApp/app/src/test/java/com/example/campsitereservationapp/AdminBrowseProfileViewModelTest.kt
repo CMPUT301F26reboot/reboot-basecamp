@@ -22,7 +22,7 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lis
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
-import com.example.campsitereservationapp.ui.Admin.BrowseProfile.AdminBrowseProfileViewModel
+import com.example.campsitereservationapp.ui.admin.BrowseProfile.AdminBrowseProfileViewModel
 import com.google.firebase.firestore.DocumentReference
 import io.mockk.every
 import io.mockk.mockk

@@ -4,8 +4,8 @@
 package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
-import com.example.campsitereservationapp.ui.Admin.BrowseProfile.canDeleteProfile
-import com.example.campsitereservationapp.ui.Admin.BrowseProfile.roleLabel
+import com.example.campsitereservationapp.ui.admin.BrowseProfile.canDeleteProfile
+import com.example.campsitereservationapp.ui.admin.BrowseProfile.roleLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

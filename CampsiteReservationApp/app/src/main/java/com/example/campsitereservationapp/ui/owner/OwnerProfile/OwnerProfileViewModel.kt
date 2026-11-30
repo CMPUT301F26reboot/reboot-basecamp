@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
-import com.example.campsitereservationapp.ui.Admin.BrowseComponents.startsAfterToday
+import com.example.campsitereservationapp.ui.admin.BrowseComponents.startsAfterToday
 import com.example.campsitereservationapp.ui.entrant.UserProfile.ProfileField
 import com.example.campsitereservationapp.utils.isValidEmail
 import com.example.campsitereservationapp.utils.isValidPhoneNumber
