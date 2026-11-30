@@ -32,7 +32,6 @@ open class DatabaseModel :ViewModel() {
     protected var reservationsRef = db.collection("Reservations")
     protected var notificationsRef = db.collection("Notifications")
     protected var chatsRef = db.collection("Chats")
-    protected var adminsRef = db.collection("Admins")
     protected var messagesRef = db.collection("Messages")
 
     protected var reviewsRef = db.collection("Reviews")

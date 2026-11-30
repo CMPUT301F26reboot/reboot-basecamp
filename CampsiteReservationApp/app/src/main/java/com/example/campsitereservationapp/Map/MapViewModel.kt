@@ -119,18 +119,6 @@ class MapViewModel : ViewModel() {
             }
         }
     }
-//    //zoom in/out buttons
-//    fun zoomIn() {
-//        viewModelScope.launch {
-//            state.scrollTo(state.centroidX, state.centroidY, state.scale * 2.0)
-//        }
-//    }
-//
-//    fun zoomOut() {
-//        viewModelScope.launch {
-//            state.scrollTo(state.centroidX, state.centroidY, state.scale / 2.0)
-//        }
-//    }
 }
 
 
