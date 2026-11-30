@@ -67,7 +67,7 @@ class AdminBrowseProfileViewModel(
         lastKeyword = keyword
         _searchResults.clear()
         for (profile in _profiles){
-            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || profile.role == "Owner"))
+            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || profile.role == Profile.ROLE_OWNER))
             {
                 _searchResults.add(profile)
             }

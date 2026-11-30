@@ -3,9 +3,14 @@
  */
 package com.example.campsitereservationapp
 
+import android.app.Activity
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -18,17 +23,19 @@ import com.example.campsitereservationapp.qrcode.CampsiteQrLink
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminAccessViewModel
 import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminGate
 import com.example.campsitereservationapp.ui.Admin.AdminHomeScreen
+import com.example.campsitereservationapp.ui.Admin.AdminMessage.AdminMessageLogScreen
 import com.example.campsitereservationapp.ui.owner.Notifications.OwnerNotifLogScreen
 import com.example.campsitereservationapp.ui.owner.Notifications.OwnerSendNotificationScreen
 import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.AdminBrowseCampsitesScreen
 import com.example.campsitereservationapp.ui.Admin.BrowseProfile.AdminBrowseProfilesScreen
 import com.example.campsitereservationapp.ui.Admin.CampsiteImages.CampsiteImagesScreen
+import com.example.campsitereservationapp.ui.Admin.Reviews.AdminReviewsScreen
 import com.example.campsitereservationapp.ui.Admin.Notifications.AdminNotificationLogsScreen
 import com.example.campsitereservationapp.ui.MessageScreen
 import com.example.campsitereservationapp.ui.owner.Reservations.OwnerReservationDetailsScreen
 import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerCampsiteDetailsScreen
 import com.example.campsitereservationapp.ui.owner.OwnerLotteryCreationScreen
-import com.example.campsitereservationapp.ui.TempNavigationScreen
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.ui.entrant.CampsiteDetails.UserCampsiteDetailsScreen
 import com.example.campsitereservationapp.ui.entrant.UserHomeScreen
 import com.example.campsitereservationapp.ui.entrant.SignUp.PoliciesScreen
@@ -38,6 +45,7 @@ import com.example.campsitereservationapp.ui.entrant.CampsiteSearch.UserCampsite
 import com.example.campsitereservationapp.ui.entrant.CurrentLotteries.UserCurrentLotteriesScreen
 import com.example.campsitereservationapp.ui.entrant.Notifications.UserNotificationsScreen
 import com.example.campsitereservationapp.ui.entrant.ReservationDetails.ReservationDetailScreen
+import com.example.campsitereservationapp.ui.entrant.TripOverview.TripOverviewScreen
 import com.example.campsitereservationapp.ui.entrant.Reservations.UserReservationsScreen
 import com.example.campsitereservationapp.ui.entrant.Reviews.UserReviewsScreen
 import com.example.campsitereservationapp.ui.entrant.WonBooking.UserWonBookingScreen
@@ -55,8 +63,6 @@ import java.util.Date
 // They are just commented there as placeholders, the route name may change depending on
 // what the respective composable route name is.
 
-// OWNER_ID is hardcoded for now since no owner signup/device setup yet.
-private const val OWNER_ID = "test-owner"
 
 /**
  * Sign-up route. Sign-up forwards at once when the device already has a profile.
@@ -64,9 +70,27 @@ private const val OWNER_ID = "test-owner"
  *    without a profile signs up first and an admin with one goes straight to Admin Home.
  *  - listingId: filled in by the campsite QR deep link (basecamp://campsite/{listingId}), so a
  *    scanned code opens that campsite's details after the sign-up check.
- * With neither, sign-up goes to userHome.
  */
-private const val SIGN_UP_ROUTE = "userSignUp?next={next}&listingId={listingId}"
+private const val SIGN_UP_ROUTE = "userSignUp?listingId={listingId}"
+
+/**
+ * Picks the screen to open once the device is signed in.
+ *  - A scanned campsite QR code opens that campsite's details.
+ *  - An admin profile opens Admin Home (Role Switch reaches the other homes).
+ *  - An owner profile opens Owner Home (manage campsites, manage lotteries).
+ *  - Anyone else opens User Home.
+ *
+ * @param isAdmin true if this device's profile is an admin (see AdminAccessViewModel).
+ * @param role the profile's role, Profile.ROLE_ENTRANT or Profile.ROLE_OWNER.
+ * @param scannedListingId the listing from a scanned QR code, or null.
+ * @return the route to navigate to.
+ */
+internal fun homeRouteFor(isAdmin: Boolean, role: String, scannedListingId: String?): String = when {
+    scannedListingId != null -> "campsiteDetails/$scannedListingId"
+    isAdmin -> "adminHome"
+    role == Profile.ROLE_OWNER -> "ownerHome"
+    else -> "userHome"
+}
 
 @Composable
 fun CampsiteReservationApp() {
@@ -76,53 +100,49 @@ fun CampsiteReservationApp() {
     val context = LocalContext.current
     val deviceId = remember { getDeviceId(context) }
 
-    NavHost(navController = navController, startDestination = "tempNav") {
-        composable(
-            route = "tempNav"
-        ) {
-            val adminAccess: AdminAccessViewModel = viewModel()
-            LaunchedEffect(deviceId) {
-                adminAccess.check(deviceId)
-            }
+    // Home screens are the bottom of the stack, so their back button leaves the app unless an
+    // admin reached them through Role Switch.
+    val backOrExit: () -> Unit = {
+        if (navController.previousBackStackEntry != null) navController.popBackStack()
+        else (context as? Activity)?.finish()
+    }
 
-            TempNavigationScreen(
-                profileId = deviceId,
-                showAdmin = adminAccess.isAdmin,
-                onUser = {
-                    navController.navigate("userSignUp")
-                },
-                onOwner = {
-                    navController.navigate("ownerHome")
-                },
-                onAdmin = {
-                    navController.navigate("userSignUp?next=adminHome")
-                }
-            )
-        }
+    NavHost(navController = navController, startDestination = SIGN_UP_ROUTE) {
 
         // ------------------------ User/Entrant ------------------------- ///
 
         composable(
             route = SIGN_UP_ROUTE,
             arguments = listOf(
-                navArgument("next") { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument("listingId") { type = NavType.StringType; nullable = true; defaultValue = null }
             ),
             deepLinks = listOf(navDeepLink { uriPattern = CampsiteQrLink.URI_PATTERN })
         ){ entry ->
-            val next = entry.arguments?.getString("next")
             val scannedListingId = entry.arguments?.getString("listingId")
-            UserSignUpScreen(
-                onSignedUp = {
-                    val destination = next
-                        ?: scannedListingId?.let { "campsiteDetails/$it" }
-                        ?: "userHome"
-                    navController.navigate(destination) {
+            val adminAccess: AdminAccessViewModel = viewModel()
+            LaunchedEffect(deviceId) {
+                adminAccess.check(deviceId)
+            }
+
+            // Wait for both the sign-up and the admin check before choosing the home screen.
+            var signedInRole by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(signedInRole, adminAccess.isChecking) {
+                val role = signedInRole
+                if (role != null && !adminAccess.isChecking) {
+                    navController.navigate(homeRouteFor(adminAccess.isAdmin, role, null)) {
                         popUpTo(SIGN_UP_ROUTE) { inclusive = true }
                     }
-                },
-                onOwnerSignUp = {
-                    //navController.navigate("ownerSignUp")
+                    // A scanned QR code opens the campsite on top of the home screen, so its back
+                    // button returns home instead of leaving a blank screen.
+                    if (scannedListingId != null) {
+                        navController.navigate(homeRouteFor(adminAccess.isAdmin, role, scannedListingId))
+                    }
+                }
+            }
+
+            UserSignUpScreen(
+                onSignedUp = { role ->
+                    signedInRole = role
                 },
                 onPolicies = {
                     navController.navigate("policies")
@@ -145,9 +165,7 @@ fun CampsiteReservationApp() {
         ){
             UserHomeScreen(
                 profileId = deviceId,
-                onBack = {
-                    navController.navigate("tempNav")
-                },
+                onBack = backOrExit,
                 onSearchCampsites = {
                     navController.navigate("userSearchCampsites")
                 },
@@ -185,7 +203,7 @@ fun CampsiteReservationApp() {
                 },
                 onDeleted = {
                     navController.navigate("userSignUp") {
-                        popUpTo("tempNav")
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 }
             )
@@ -231,7 +249,7 @@ fun CampsiteReservationApp() {
                 onBack  = {
                     navController.navigate("userHome")
                 },
-                onOpenReservation = { reservationId ->
+                onOpenReservation = { reservationId->
                     navController.navigate("userReservationDetails/$reservationId")
                 },
                 onLeaveReview = { reservationId ->
@@ -250,6 +268,29 @@ fun CampsiteReservationApp() {
 
         ){ entry ->
             ReservationDetailScreen(
+                reservationId = entry.arguments?.getString("reservationId").orEmpty(),
+                onChat = {yourID, otherID ->
+                    navController.navigate("message/$yourID/$otherID")
+                },
+                onBack = {
+                    navController.popBackStack()
+                },
+                onTripOverview = { reservationId ->
+                    navController.navigate("userTripOverview/$reservationId")
+                }
+            )
+        }
+
+        // trip companion for a booked stay: countdown, weather, directions, calendar, notifications
+        composable(
+            route = "userTripOverview/{reservationId}",
+            arguments = listOf(
+                navArgument("reservationId") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            TripOverviewScreen(
                 reservationId = entry.arguments?.getString("reservationId").orEmpty(),
                 onBack = {
                     navController.popBackStack()
@@ -356,11 +397,16 @@ fun CampsiteReservationApp() {
         composable(
             route = "ownerHome"
         ){
+            // An admin reaches Owner Home through Role Switch and must not delete their account
+            // here; the button stays hidden until the check has finished.
+            val adminAccess: AdminAccessViewModel = viewModel()
+            LaunchedEffect(deviceId) {
+                adminAccess.check(deviceId)
+            }
+
             OwnerHomeScreen(
-                profileId = OWNER_ID,
-                onBack = {
-                    navController.navigate("tempNav")
-                },
+                ownerId = deviceId,
+                onBack = backOrExit,
                 onManageLotteries = {
                     navController.navigate("ownerLotteries")
                 },
@@ -370,9 +416,13 @@ fun CampsiteReservationApp() {
                 onNotificationHistory = {
                     navController.navigate("ownerNotifLog")
                 },
-                onProfile = {
-                    //navController.navigate("ownerProfile")
-                }
+                onDeleteProfile = {
+                    // Clear the whole back stack so back can't return to the deleted owner's screens.
+                    navController.navigate("userSignUp") {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                },
+                canDeleteProfile = !adminAccess.isChecking && !adminAccess.isAdmin
             )
         }
 
@@ -380,7 +430,7 @@ fun CampsiteReservationApp() {
             route = "ownerListings"
         ){
             OwnerListingsScreen(
-                ownerId = OWNER_ID,
+                ownerId = deviceId,
                 onBack = {
                     navController.popBackStack()
                 },
@@ -400,7 +450,7 @@ fun CampsiteReservationApp() {
             route = "ownerLotteries"
         ){
             OwnerLotteryListScreen(
-                ownerId = OWNER_ID,
+                ownerId = deviceId,
                 onBack = {
                     navController.popBackStack()
                 },
@@ -423,7 +473,7 @@ fun CampsiteReservationApp() {
             route = "ownerLotteryInvitations"
         ){
             OwnerLotteryInvitationsScreen(
-                ownerId = OWNER_ID,
+                ownerId = deviceId,
                 onBack = {
                     navController.popBackStack()
                 }
@@ -440,7 +490,7 @@ fun CampsiteReservationApp() {
                 onCreate = {
                     navController.popBackStack()
                 },
-                ownerID = OWNER_ID,
+                ownerID = deviceId,
             )
         }
 
@@ -459,7 +509,7 @@ fun CampsiteReservationApp() {
                 onCreate = {
                     navController.popBackStack()
                 },
-                ownerID = OWNER_ID,
+                ownerID = deviceId,
                 lotteryId = entry.arguments?.getString("lotteryId").orEmpty(),
                 onCancelled = {
                     navController.popBackStack()
@@ -471,7 +521,7 @@ fun CampsiteReservationApp() {
             route = "ownerCampDetails"
         ){
             OwnerCampDetailsScreen(
-                ownerId= OWNER_ID,
+                ownerId= deviceId,
                 onBack = {
                     navController.popBackStack()
                 },
@@ -490,7 +540,7 @@ fun CampsiteReservationApp() {
             )
         ){ entry ->
             OwnerCampDetailsScreen(
-                ownerId = OWNER_ID,
+                ownerId = deviceId,
                 listingId = entry.arguments?.getString("listingId").orEmpty(),
                 onBack = {
                     navController.popBackStack()
@@ -545,7 +595,7 @@ fun CampsiteReservationApp() {
             )
         ) { entry ->
             MessageScreen(
-                yourID = OWNER_ID,
+                yourID = deviceId,
                 otherID = entry.arguments?.getString("guestId").orEmpty(),
                 onBack = {
                     navController.popBackStack()
@@ -570,7 +620,7 @@ fun CampsiteReservationApp() {
             route = "ownerNotifLog"
         ){
             OwnerNotifLogScreen(
-                profileId = OWNER_ID,
+                profileId = deviceId,
                 onBack = {
                     navController.navigate("ownerHome")
                 },
@@ -585,8 +635,30 @@ fun CampsiteReservationApp() {
             route = "ownerSendNotif/{lotteryId}"
         ){ entry ->
             OwnerSendNotificationScreen(
-                profileId = OWNER_ID,
+                profileId = deviceId,
                 lotteryId = entry.arguments?.getString("lotteryId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+
+        // ------------------------ Chat ------------------------- ///
+        composable(
+            route = "message/{yourID}/{otherID}",
+            arguments = listOf(
+                navArgument("yourID") {
+                    type = NavType.StringType
+                },
+                navArgument("otherID") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            MessageScreen(
+                yourID = entry.arguments?.getString("yourID").orEmpty(),
+                otherID = entry.arguments?.getString("otherID").orEmpty(),
                 onBack = {
                     navController.popBackStack()
                 }
@@ -601,13 +673,13 @@ fun CampsiteReservationApp() {
             AdminGate(
                 deviceId = deviceId,
                 onDenied = {
-                    navController.popBackStack()
+                    navController.navigate("userHome") {
+                        popUpTo("adminHome") { inclusive = true }
+                    }
                 }
             ) {
                 AdminHomeScreen(
-                    onBack = {
-                        navController.popBackStack()
-                    },
+                    onBack = backOrExit,
                     onManageCampsites = {
                         navController.navigate("adminBrowseCampsites")
                     },
@@ -618,7 +690,7 @@ fun CampsiteReservationApp() {
                         navController.navigate("adminNotificationLogs")
                     },
                     onMessageLogs = {
-                        //navController.navigate("adminMessageLogs")
+                        navController.navigate("adminMessageLogs")
                     },
                     onUserRoleSwitch = {
                         navController.navigate("userHome")
@@ -640,7 +712,24 @@ fun CampsiteReservationApp() {
                 onBack = {
                     navController.popBackStack()
                 },
-                onImages = {navController.navigate("adminBrowseCampsiteImage/$it")}
+                onImages = {navController.navigate("adminBrowseCampsiteImage/$it")},
+                onReviews = {navController.navigate("adminCampsiteReviews/$it")}
+            )
+        }
+
+        composable(
+            route = "adminCampsiteReviews/{listingId}",
+            arguments = listOf(
+                navArgument("listingId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { entry ->
+            AdminReviewsScreen(
+                listingID = entry.arguments?.getString("listingId").orEmpty(),
+                onBack = {
+                    navController.popBackStack()
+                },
             )
         }
 
@@ -674,6 +763,40 @@ fun CampsiteReservationApp() {
             route = "adminNotificationLogs"
         ){
             AdminNotificationLogsScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = "adminMessageLogs"
+        ){
+            AdminMessageLogScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onConvo = { yourID, otherID ->
+                    navController.navigate(route = "adminMessage/$yourID/$otherID")
+                }
+            )
+        }
+
+        composable(
+            route = "adminMessage/{yourID}/{otherID}",
+            arguments = listOf(
+                navArgument("yourID") {
+                    type = NavType.StringType
+                },
+                navArgument("otherID") {
+                    type = NavType.StringType
+                }
+            )
+        ){ entry ->
+            MessageScreen(
+                yourID = entry.arguments?.getString("yourID").orEmpty(),
+                otherID = entry.arguments?.getString("otherID").orEmpty(),
+                canMessage = false,
                 onBack = {
                     navController.popBackStack()
                 }

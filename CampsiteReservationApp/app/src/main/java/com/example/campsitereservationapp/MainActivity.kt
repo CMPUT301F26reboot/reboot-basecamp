@@ -12,6 +12,7 @@ import com.example.campsitereservationapp.ui.MessageScreen
 import com.example.campsitereservationapp.ui.owner.WaitList.OwnerWaitlistScreen
 import com.example.campsitereservationapp.ui.entrant.Notifications.LocalNotifier
 import com.example.campsitereservationapp.ui.entrant.Notifications.NotificationWatcher
+import com.example.campsitereservationapp.ui.entrant.ReservationDetails.ReservationDetailScreen
 import com.example.campsitereservationapp.ui.theme.CampsiteReservationTheme
 import com.example.campsitereservationapp.utils.getDeviceId
 
@@ -41,8 +42,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             CampsiteReservationTheme {
                 CampsiteReservationApp()
-                //MessageScreen(  "V1hnZFPqEJQ4B2xCdEHM","W8liJRiysiUFhsZHVpKs",{})
-                //ui.Owner.CampsiteDetails.dateViewer()
             }
         }
     }

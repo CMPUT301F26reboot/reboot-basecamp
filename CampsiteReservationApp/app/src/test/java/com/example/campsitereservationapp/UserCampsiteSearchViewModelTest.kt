@@ -62,15 +62,15 @@ class UserCampsiteSearchViewModelTest {
     }
 
     @Test
-    fun doSearch_keyword_shouldMatchStartOfNameIgnoringCase() {
-        viewModel.doSearch(keyword = "two j", location = "", capacity = 0)
+    fun doSearch_keyword_shouldMatchNameThatContainsIt_IgnoringCase() {
+        viewModel.doSearch(keyword = "jack lake", location = "", capacity = 0)
 
         assertEquals(listOf(twoJack), viewModel._searchResults)
     }
 
     @Test
-    fun doSearch_location_shouldMatchAddressIgnoringCase() {
-        viewModel.doSearch(keyword = "", location = "tunnel mountain rd, banff, ab t1l 1b3", capacity = 0)
+    fun doSearch_location_shouldMatchAddressThatContainsIt_IgnoringCase() {
+        viewModel.doSearch(keyword = "", location = "mountain rd", capacity = 0)
 
         assertEquals(listOf(tunnelMountain), viewModel._searchResults)
     }

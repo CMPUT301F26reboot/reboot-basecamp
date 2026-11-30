@@ -213,7 +213,7 @@ internal fun UserProfileContent(
         )
     }
 
-    if (showDeleteDialog) {
+    if (showDeleteDialog && !isAdmin) {
         DeleteProfileDialog(
             onConfirm = {
                 showDeleteDialog = false

@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -23,6 +24,8 @@ import com.example.campsitereservationapp.ui.components.BackButtonAndHeaderScree
 import com.example.campsitereservationapp.ui.components.DateRangeCalendarDialog
 import com.example.campsitereservationapp.ui.components.formatDateRange
 import com.example.campsitereservationapp.ui.components.nextDateRange
+import com.example.campsitereservationapp.ui.owner.CampsiteRegister.LabeledField
+import com.example.campsitereservationapp.ui.owner.CampsiteRegister.StepperButton
 import java.util.Date
 
 
@@ -45,15 +48,9 @@ fun UserCampsiteSearchScreen(
     onToDetails: (listingId: String, start: Date?, end: Date?) -> Unit
 ){
     var location by remember{mutableStateOf("")}
-    var occupancyInput by remember{mutableStateOf("")}
     var occupancy by remember{mutableStateOf(0)}
     var showCalendar by remember{mutableStateOf(false)}
     val dates = vm._selectedDates.toList()
-
-
-
-    if(occupancyInput == "") occupancy = 0
-    else occupancy = occupancyInput.toInt()
 
 
     Column(modifier = modifier.padding(12.dp), verticalArrangement = Arrangement.Center){
@@ -78,21 +75,26 @@ fun UserCampsiteSearchScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ){
             TextField(
-                modifier = Modifier.fillMaxWidth(fraction = 0.5f).padding(5.dp),
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.5f)
+                    .padding(5.dp),
                 value = location,
                 onValueChange = {location = it},
                 label = {Text("Location")},
                 shape = MaterialTheme.shapes.medium,
             )
 
-            TextField(
-                modifier = Modifier.fillMaxWidth().padding(5.dp),
-                value = occupancyInput,
-                onValueChange = {occupancyInput = it},
-                label = {Text("Occupancy")},
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = MaterialTheme.shapes.medium,
-            )
+            LabeledField(label = "Max Occupancy") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StepperButton(symbol = "−", contentDescription = "Decrease occupancy", onClick = { if (occupancy > 0) occupancy-- })
+                    Text("$occupancy")
+                    StepperButton(symbol = "+", contentDescription = "Increase occupancy", onClick = { occupancy++ })
+                }
+            }
         }
 
         //AI PROMPT COPILOT:

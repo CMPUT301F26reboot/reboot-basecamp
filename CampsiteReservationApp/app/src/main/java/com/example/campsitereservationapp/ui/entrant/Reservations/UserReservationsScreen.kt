@@ -71,7 +71,7 @@ import com.example.campsitereservationapp.ui.theme.Emerald40
 fun UserReservationsScreen(
     profileId: String,
     onBack: () -> Unit,
-    onOpenReservation: (reservationId: String) -> Unit = {},
+    onOpenReservation: (reservationId: String) -> Unit,
     onLeaveReview: (reservationId: String) -> Unit = {},
     viewModel: UserReservationsViewModel = viewModel()
 ){

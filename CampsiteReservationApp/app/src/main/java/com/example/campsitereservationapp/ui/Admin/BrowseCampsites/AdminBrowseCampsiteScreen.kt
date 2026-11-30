@@ -1,5 +1,6 @@
 /**
- * This file holds the UI for Admin Browse Campsites,
+ * This file holds the UI for Admin Browse Campsites, where an admin can search campsites, delete
+ * them, and open a campsite's images or reviews.
  */
 package com.example.campsitereservationapp.ui.Admin.BrowseCampsites
 
@@ -28,10 +29,13 @@ import com.example.campsitereservationapp.ui.components.BackButtonAndHeaderScree
  * UI for Admin Campsite Search
  * @param onBack navigate to previous screen
  * @param onImages navigate to images of campsite
+ * @param onReviews navigate to reviews of campsite
+ * @param viewModel holds the search results and does the deleting
  */
 fun AdminBrowseCampsitesScreen(
     onBack:() -> Unit,
     onImages: (listingID: String) -> Unit,
+    onReviews: (listingID: String) -> Unit,
     viewModel: AdminBrowseCampsiteViewModel = viewModel(),
 ){
     val listings = viewModel._searchResults
@@ -69,7 +73,8 @@ fun AdminBrowseCampsitesScreen(
                 CampsiteCard(
                     listing = listing,
                     onDelete = { confirmDelete.value = listing },
-                    onImages = {onImages(listing.id)}
+                    onImages = {onImages(listing.id)},
+                    onReviews = {onReviews(listing.id)}
                 )
             }
 

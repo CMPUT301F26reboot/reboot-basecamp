@@ -103,7 +103,10 @@ class OwnerLotteryCreationViewModel: DatabaseModel(
     /**
      * Cancels lottery [lotteryId] by marking it as cancelled. The lottery stays in Firestore and
      * shows under the owner's Cancelled tab.
+     *
+     * @param lotteryId the id of the respective lottery
      * @param onSuccess event call after the lottery is cancelled
+     * @param onFailure event call after the lottery is cancelled
      */
     fun cancelLottery(lotteryId: String, onSuccess: () -> Unit, onFailure: () -> Unit) {
         lotteriesRef.document(lotteryId).update("cancelled", true)

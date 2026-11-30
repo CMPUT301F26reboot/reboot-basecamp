@@ -82,7 +82,7 @@ internal fun BasicInformationSection(
 
 /** Round +/- button used by the occupancy stepper. [symbol] is drawn as text since +/- glyphs render reliably without needing extra icon assets. */
 @Composable
-private fun StepperButton(symbol: String, contentDescription: String, onClick: () -> Unit) {
+fun StepperButton(symbol: String, contentDescription: String, onClick: () -> Unit) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
         IconButton(onClick = onClick) {
             Text(symbol, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { this.contentDescription = contentDescription })

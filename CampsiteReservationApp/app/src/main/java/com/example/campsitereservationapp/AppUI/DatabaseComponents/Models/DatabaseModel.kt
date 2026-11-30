@@ -15,6 +15,7 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Res
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Review
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
+import kotlin.jvm.java
 
 
 /**
@@ -38,9 +39,9 @@ open class DatabaseModel :ViewModel() {
 
     //Every local copy of each collection
     protected var _listings = mutableStateListOf<Listing>()
-    var _lotteries = mutableStateListOf<Lottery>()
+    protected var _lotteries = mutableStateListOf<Lottery>()
     protected var _profiles = mutableStateListOf<Profile>()
-    var _reservations = mutableStateListOf<Reservation>()
+    protected var _reservations = mutableStateListOf<Reservation>()
     protected var _notifications = mutableStateListOf<Notifications>()
     protected var _chats = mutableStateListOf<Chat>()
     protected var _messages = mutableStateListOf<Message>()

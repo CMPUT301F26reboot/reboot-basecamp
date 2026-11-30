@@ -1,5 +1,6 @@
 /**
- * This file holds the UI for the Campsite Card
+ * This file holds the UI for the Campsite Card, with buttons to delete the campsite or view its
+ * images or reviews
  */
 package com.example.campsitereservationapp.ui.Admin.BrowseCampsites
 
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -36,12 +38,18 @@ import com.example.campsitereservationapp.ui.theme.commonButtonColour
 
 /**
  * Campsite Card for Admin Browse Campsite, Copied Campsite card from Campsite Listings
+ *
+ * @param listing the campsite to show
+ * @param onDelete called when the delete button is tapped
+ * @param onImages called when the images button is tapped
+ * @param onReviews called when the reviews button is tapped
  */
 @Composable
 fun CampsiteCard(
     listing: Listing,
     onDelete: () -> Unit,
     onImages: () -> Unit,
+    onReviews: () -> Unit,
 ) {
     //taken from owner campsite listings screen
     Card(
@@ -106,6 +114,21 @@ fun CampsiteCard(
                         contentDescription = "View Images",
 
                         )
+                }
+
+                //reviews button
+                IconButton(
+                    onClick = onReviews,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = commonButtonColour,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "View Reviews"
+                    )
                 }
 
             }

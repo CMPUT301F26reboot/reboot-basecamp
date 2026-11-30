@@ -20,51 +20,86 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Queue
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.campsitereservationapp.R
+import com.example.campsitereservationapp.ui.components.CustomDialogScreenComponent
 
+/**
+ * The camp owner's home screen: links to their lotteries, campsite listings and notification
+ * history, and a button to delete their account.
+ *
+ * @param ownerId the device ID of the owner, which is also their profile's ID.
+ * @param onBack called when the user taps the back button.
+ * @param onManageLotteries called when the user taps "Manage Lotteries".
+ * @param onManageCampsites called when the user taps "Manage Campsite Listings".
+ * @param onNotificationHistory called when the user taps "Notification History".
+ * @param onDeleteProfile called once the owner's account has been deleted.
+ * @param canDeleteProfile false hides the delete button, e.g. for an admin who reached this screen
+ *  through Role Switch, so an admin can't delete their own account from here.
+ * @param viewModel deletes the owner's account.
+ */
 @Composable
 fun OwnerHomeScreen(
-    profileId: String,
+    ownerId: String,
     onBack: () -> Unit,
     onManageLotteries: () -> Unit,
     onManageCampsites: () -> Unit,
     onNotificationHistory: () -> Unit,
-    onProfile: () -> Unit,
+    onDeleteProfile: () -> Unit,
+    canDeleteProfile: Boolean = true,
+    viewModel: OwnerHomeViewModel = viewModel()
 ){
     OwnerHomeContent(
-        profileId = profileId,
+        ownerId = ownerId,
         onBack = onBack,
         onManageLotteries = onManageLotteries,
         onManageCampsites = onManageCampsites,
         onNotificationHistory = onNotificationHistory,
-        onProfile = onProfile
+        onDeleteProfile = onDeleteProfile,
+        canDeleteProfile = canDeleteProfile,
+        viewModel = viewModel
     )
 
 }
 
+/**
+ * Stateless UI for [OwnerHomeScreen]; the parameters are the same.
+ */
 @Composable
 internal fun OwnerHomeContent(
-    profileId: String,
+    ownerId: String,
     onBack: () -> Unit,
     onManageLotteries: () -> Unit,
     onManageCampsites: () -> Unit,
     onNotificationHistory: () -> Unit,
-    onProfile: () -> Unit,
-
+    onDeleteProfile: () -> Unit,
+    canDeleteProfile: Boolean,
+    viewModel: OwnerHomeViewModel,
     ){
+
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showCancelFailedDialog by remember { mutableStateOf(false) }
+    var isDeleting by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -101,7 +136,9 @@ internal fun OwnerHomeContent(
                 contentColor = MaterialTheme.colorScheme.surface
             ),
             contentPadding = PaddingValues(vertical = 16.dp),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp, horizontal = 32.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp, horizontal = 32.dp)
         ) {
             Icon(Icons.Filled.Queue, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -116,7 +153,9 @@ internal fun OwnerHomeContent(
                 contentColor = MaterialTheme.colorScheme.inverseSurface
             ),
             contentPadding = PaddingValues(vertical = 16.dp),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp, horizontal = 32.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp, horizontal = 32.dp)
         ) {
             Icon(Icons.Filled.List, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -131,7 +170,9 @@ internal fun OwnerHomeContent(
                 contentColor = MaterialTheme.colorScheme.inverseSurface
             ),
             contentPadding = PaddingValues(vertical = 16.dp),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp, horizontal = 32.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp, horizontal = 32.dp)
         ) {
             Icon(Icons.Filled.Notifications, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -139,21 +180,88 @@ internal fun OwnerHomeContent(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(26.dp)
-    ) {
-        Spacer(modifier = Modifier.weight(1f))
-        FilledTonalIconButton(
-            onClick = onProfile,
-            modifier = Modifier.size(55.dp),
+    if (canDeleteProfile) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(26.dp)
         ) {
-            Icon(
-                Icons.Filled.Person,
-                contentDescription = "Back",
-                modifier = Modifier.size(35.dp)
-            )
+            Spacer(modifier = Modifier.weight(1f))
+            FilledTonalIconButton(
+                onClick = {
+                    showDeleteDialog = true
+                },
+                enabled = !isDeleting,
+                modifier = Modifier.size(55.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Person,
+                    contentDescription = "Delete Profile",
+                    modifier = Modifier.size(35.dp)
+                )
+            }
         }
     }
+
+    if(showDeleteDialog && canDeleteProfile){
+        DeleteProfileDialog(
+            onConfirm = {
+                showDeleteDialog = false
+                isDeleting = true
+                viewModel.deleteOwner(
+                    ownerId,
+                    onSuccess = onDeleteProfile,
+                    onFailure = {
+                        isDeleting = false
+                        showCancelFailedDialog = true
+                    }
+                )
+            },
+            onDismiss = { showDeleteDialog = false }
+        )
+    }
+    else if(showCancelFailedDialog){
+        CustomDialogScreenComponent(
+            onDismissRequest = { showCancelFailedDialog = false },
+            title = "Couldn't delete account",
+            description = "Please try again."
+        )
+    }
+}
+
+/**
+ * Asks the owner to confirm before they delete their profile.
+ * @param onConfirm event call when the owner confirms; deletes the profile
+ * @param onDismiss event call when the owner cancels or taps outside
+ */
+@Composable
+internal fun DeleteProfileDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        title = { Text("Delete Your Account?") },
+        text = {
+            Text(
+                "Warning: This action cannot be undone. You will not be able to access your account."
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) {
+                Text("DELETE ACCOUNT", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.extraLarge
+    )
 }
