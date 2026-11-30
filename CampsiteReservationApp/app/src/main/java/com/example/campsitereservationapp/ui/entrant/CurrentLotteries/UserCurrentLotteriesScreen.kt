@@ -44,7 +44,11 @@ fun UserCurrentLotteriesScreen(
     onBack: () -> Unit,
     onToBooking: (lotteryId: String) -> Unit,
 ){
-    vm.start(profileId)
+    // fills the lists when the screen opens and again whenever the lotteries change in Firestore,
+    // instead of on every recomposition
+    LaunchedEffect(profileId) {
+        snapshotFlow { vm.lotteries.toList() }.collect { vm.start(profileId) }
+    }
     var showWon by remember{ mutableStateOf(true) }
     var showOngoing by remember{ mutableStateOf(true) }
     var allButtonToggled by remember { mutableStateOf(true) }

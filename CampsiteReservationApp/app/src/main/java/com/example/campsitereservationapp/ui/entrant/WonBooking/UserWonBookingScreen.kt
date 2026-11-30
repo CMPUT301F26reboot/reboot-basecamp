@@ -89,11 +89,11 @@ import com.example.campsitereservationapp.ui.theme.PillShape
  * only takes values and callbacks as parameters, so it's easy to read and test on its own.
  *
  * Outstanding issues:
- *  - Booking is not finished yet: it does not save a reservation (US 01.05.01).
+ *  - Campsites are matched by name, so two campsites in one lottery with the same name could mix up.
  *
  * @param lotteryId the lottery the user won, passed through navigation.
- * @param campsiteName the campsite they chose (campsites are matched by name for now).
- * @param profileId the current user. Comes from device identification once that exists.
+ * @param campsiteName the campsite they chose.
+ * @param profileId the current user's profile ID (their device ID).
  * @param onBack called when the back button is tapped.
  * @param onFinished called after a successful decline so the caller can navigate away.
  * @param viewModel defaults to the real Compose [viewModel], can be swapped out for testing.

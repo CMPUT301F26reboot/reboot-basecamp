@@ -1,5 +1,5 @@
 /**
- * This file contains the Home Scren for the User, has no viewmodel because all it
+ * This file contains the Home Screen for the User, has no viewmodel because all it
  * does is navigate and doesn't touch db
  */
 package com.example.campsitereservationapp.ui.entrant
@@ -36,6 +36,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.campsitereservationapp.R
 
+/**
+ * The entrant's home screen, with buttons to search campsites and open their lotteries,
+ * reservations, notifications and profile.
+ *
+ * @param profileId the entrant's profile ID.
+ * @param onBack called when the back button is tapped.
+ * @param onSearchCampsites opens campsite search.
+ * @param onMyLotteries opens the entrant's lotteries.
+ * @param onMyReservations opens the entrant's reservations.
+ * @param onNotifications opens the entrant's notifications.
+ * @param onProfile opens the entrant's profile.
+ */
 @Composable
 fun UserHomeScreen(
     profileId: String,
@@ -58,6 +70,7 @@ fun UserHomeScreen(
 
 }
 
+/** The layout of [UserHomeScreen]; takes the same parameters. */
 @Composable
 internal fun UserHomeContent(
     profileId: String,

@@ -1,6 +1,6 @@
-/** This file contains the UI Screen for campsite details
+/** This file contains the UI Screen for registering or editing a campsite
  *
- * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
+ * AI use:
  * - Q: Should screens connect to Firebase directly, or use getters and setters? I was worried my
  *      changes might crash Firebase (it hasn't happened).
  *   A: Go through the ViewModel. Screens read its state (getters) and call its functions, and only
@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.campsitereservationapp.ui.owner.campsitedetails.MapSection
 import com.google.firebase.firestore.GeoPoint
 
 /**

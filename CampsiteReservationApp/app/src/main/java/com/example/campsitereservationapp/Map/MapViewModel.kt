@@ -1,5 +1,5 @@
 /**
- * This file contains the map UI viewModel, it needs GeoCodingViewModel to get lattitude
+ * This file contains the map UI viewModel, it needs GeoCodingViewModel to get latitude
  * and longitude
  */
 package com.example.campsitereservationapp.Map
@@ -85,14 +85,17 @@ class MapViewModel : ViewModel() {
         }
     }
 
-    /** */
+    /** Turns on pin-drop mode, so the owner's next tap on the map drops a pin. */
     fun startPinDrop() {
         isPinDropMode = true
     }
 
-
-
-    //moves map center to new location and pins a marker there
+    /**
+     * Moves the map's center to a location and pins a marker there.
+     *
+     * @param latitude the location's latitude.
+     * @param longitude the location's longitude.
+     */
     fun moveTo(latitude: Double, longitude: Double) {
         val loc = latLonToNormalized(latitude, longitude)
         placeMarker(loc.first, loc.second)

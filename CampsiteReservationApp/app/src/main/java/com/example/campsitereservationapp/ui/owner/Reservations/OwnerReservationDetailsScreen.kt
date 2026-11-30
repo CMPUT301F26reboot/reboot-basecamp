@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerReservationDetailsScreen.kt
  *
  * Role: View layer for an owner inspecting one reservation on their campsite. It shows
@@ -9,8 +9,6 @@
  * Outstanding issues:
  *  - Screen descriptions page shows a guest count, but there is no implementation to
  *    input the number of guests for a reservation
- *  - Message guest is sort of implemented but im not sure if the sent message can be viewed
- *      by the entrant
  */
 
 

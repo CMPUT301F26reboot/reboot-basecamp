@@ -1,9 +1,19 @@
-/*
+/**
  * CampsiteQrLink.kt
  *
  * Defines the link encoded in every campsite QR code (basecamp://campsite/{listingId}). It is the
  * single shared definition used to build the code on the owner side and to match the deep link
  * that opens the campsite's details when an entrant scans it with their camera (US 01.12.01).
+ *
+ * AI use:
+ * - Q: Why scan with the phone's camera app instead of an in-app scanner?
+ *   A: The camera already reads QR codes, and a basecamp:// deep link opens the app directly, so
+ *      no scanner screen or camera permission is needed.
+ * - Q: Scanning opened a web page instead of the app. What's wrong?
+ *   A: Use the app's own basecamp:// scheme, registered as a deep link in AndroidManifest.xml.
+ * - Q: After scanning I can't go back. Should it go to search or home?
+ *   A: Open the campsite on top of the home screen so Back returns home.
+ * - Claude helped with parts of this code.
  */
 package com.example.campsitereservationapp.qrcode
 

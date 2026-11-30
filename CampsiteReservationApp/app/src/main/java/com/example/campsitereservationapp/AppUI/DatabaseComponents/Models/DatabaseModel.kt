@@ -165,11 +165,12 @@ open class DatabaseModel :ViewModel() {
         }
     }
 
-    //add to collection functions
+    /** Adds [listing] to the Listings collection; Firestore creates its ID. */
     fun addListing(listing: Listing){
         listingsRef.add(listing)
     }
 
+    /** Adds [lottery] to the Lotteries collection; Firestore creates its ID. */
     fun addLottery(lottery: Lottery){
         lotteriesRef.add(lottery)
     }

@@ -1,8 +1,6 @@
-// Admin notifications screen. Displays the UI for the notifications screen, where the admin
-// can search through the notifications and delete the notification
-
 /**
- * Admin Notifications screen —
+ * Admin notifications screen. Displays the UI for the notifications screen, where the admin
+ * can search through the notifications and delete the notification.
  *
  * US 03.08.01 (Admin Notification Logs)
  *

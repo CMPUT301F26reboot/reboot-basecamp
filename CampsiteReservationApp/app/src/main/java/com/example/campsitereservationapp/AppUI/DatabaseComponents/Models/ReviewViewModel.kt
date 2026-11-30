@@ -23,16 +23,16 @@ import kotlin.math.round
  */
 class ReviewViewModel : ReservationsViewModel() {
 
-
+    /** The number of stars picked, 1 to 5, or 0 before the user picks. */
     var rating by mutableIntStateOf(0)
 
-
+    /** The review text being typed. */
     var reviewText by mutableStateOf("")
 
-
+    /** True while a review is being saved, so it can't be posted twice. */
     var isPosting by mutableStateOf(false)
 
-
+    /** Message to show if posting failed, or null if there's nothing to report. */
     var errorMessage by mutableStateOf<String?>(null)
 
     /**

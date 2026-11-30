@@ -1,7 +1,5 @@
-// Owner notifications screen. Displays the UI for the owner sending a notification screen
-
 /**
- * Owner Send Notifications screen —
+ * Owner send notification screen. Displays the UI for the owner to send a notification.
  *
  * US 02.10.01 (Campsite Owner Notify Waitlist)
  *

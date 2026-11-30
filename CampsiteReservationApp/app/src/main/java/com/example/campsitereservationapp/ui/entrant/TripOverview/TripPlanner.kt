@@ -3,6 +3,11 @@
  * when the trip starts and ends, whether the overview can be shown, the countdown, notification
  * times, the calendar event, and the directions link. It has no Android or Firestore code, so
  * it can be unit tested on its own.
+ *
+ * AI use:
+ * - Q: Should TripPlanner.kt be a class, or is it fine as functions?
+ *   A: Top-level functions are fine in Kotlin; they hold no state and are easy to test.
+ * - Claude helped write this file and its KDoc comments.
  */
 package com.example.campsitereservationapp.ui.entrant.TripOverview
 

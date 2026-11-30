@@ -1,3 +1,7 @@
+/**
+ * This file holds the Photo Card used in CampsiteImagesScreen, which shows one campsite photo
+ * with a button to delete it.
+ */
 package com.example.campsitereservationapp.ui.Admin.CampsiteImages
 
 import androidx.compose.foundation.background

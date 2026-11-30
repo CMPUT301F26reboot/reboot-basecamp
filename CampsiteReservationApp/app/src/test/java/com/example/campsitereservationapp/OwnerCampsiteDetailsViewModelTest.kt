@@ -1,4 +1,4 @@
-/* File to test OwnerCampsiteDetailsViewModel */
+/** File to test OwnerCampsiteDetailsViewModel */
 package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing

@@ -1,4 +1,4 @@
-/*
+/**
  * OwnerCampsiteDetailsViewModel.kt
  *
  * Role: ViewModel (MVVM) behind OwnerCampsiteDetailsScreen. It extends the shared

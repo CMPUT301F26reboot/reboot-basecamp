@@ -1,5 +1,6 @@
 /**
- * This file holds the ViewModel for ReservationDetailScreen
+ * This file holds ReservationsViewModel, the shared base ViewModel for the reservation screens
+ * (entrant reservations and their details, owner campsite reservations, and reviews).
  */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Models
 
@@ -10,22 +11,22 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lis
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
-import com.google.firebase.firestore.pipeline.Expression.Companion.documentId
 import java.io.File
 import com.example.campsitereservationapp.utils.appDateFormat
 
+/** The filter tabs on the reservation lists: every reservation, current, past, or cancelled. */
 enum class ReservationFilter { All, Reserved, Past, Cancelled }
 
 /**
- * Backs the User Reservations screen (US 01.06.01, 01.06.02, 01.07.01).
+ * Backs the reservation screens (US 01.06.01, 01.06.02, 01.07.01).
  *
- * Holds the shared list, the filter selection, and the cancel logic. The entrant screen
- * extends this and adds its own filtering plus review handling. An owner screen could
- * extend it later and filter by owner instead.
+ * Holds the shared list, the filter selection, the cancel logic and the CSV export.
+ * UserReservationsViewModel, OwnerCampsiteDetailsViewModel, OwnerReservationDetailsViewModel
+ * and ReviewViewModel extend it and add their own filtering and actions.
  */
-
 open class ReservationsViewModel: DatabaseModel() {
 
+    /** The filter tab currently selected. */
     var filter by mutableStateOf(ReservationFilter.All)
 
     /** State tracking whether the reservation is being cancelled */
@@ -36,6 +37,7 @@ open class ReservationsViewModel: DatabaseModel() {
         filter = f
     }
 
+    /** Every reservation in Firestore, kept up to date by DatabaseModel. */
     val allReservations: List<Reservation>
         get() = _reservations
 
@@ -62,6 +64,13 @@ open class ReservationsViewModel: DatabaseModel() {
     // which is an array of timestamps, how can I format them to just yyyy-MM-dd so they are not too long in the
     // csv file?
 
+    /**
+     * one reservation to a CSV file: a header row, then a row with its details. Several
+     * dates are joined with "; " so they stay in one cell.
+     *
+     * @param reservation the reservation to export.
+     * @param outputFile the file to write; it is replaced if it already exists.
+     */
     fun exportToCsv(reservation: Reservation, outputFile: File) {
         val dateFormat = appDateFormat("yyyy-MM-dd")
 

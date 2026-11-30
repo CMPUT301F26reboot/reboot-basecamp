@@ -7,6 +7,10 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lot
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.example.campsitereservationapp.ui.components.formatDateRange
 
+/**
+ * Gets what the Owner Waitlist screen shows: the lottery, its registration and stay dates, and
+ * the names of its entrants.
+ */
 class OwnerWaitlistViewModel: DatabaseModel(){
 
 

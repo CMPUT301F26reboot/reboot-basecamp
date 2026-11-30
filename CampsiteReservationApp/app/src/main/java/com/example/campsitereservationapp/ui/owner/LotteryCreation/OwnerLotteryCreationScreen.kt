@@ -1,5 +1,9 @@
 /**
  * This file contains the UI Screen for the Owner Lottery Creation Screen
+ *
+ * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-03_OwnerLotteryCreation.md
+ * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-04_OwnerLotteryCreationScreen.md
+ * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-04_OwnerLotteryCreationP2.md
  */
 package com.example.campsitereservationapp.ui.owner
 

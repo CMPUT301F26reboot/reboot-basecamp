@@ -18,14 +18,21 @@ import com.google.firebase.firestore.FieldValue
  */
 class UserCurrentLotteriesViewModel: DatabaseModel() {
 
+    /** Lotteries the entrant is waiting in that haven't been drawn or cancelled. */
     var ongoingLotteries = mutableStateListOf<Lottery>()
+
+    /** Lotteries the entrant has won. */
     var wonLotteries = mutableStateListOf<Lottery>()
 
+    /** Every lottery, kept up to date by DatabaseModel; the screen re-runs [start] when it changes. */
+    val lotteries: List<Lottery>
+        get() = _lotteries
 
     /**
      * Initializes lottery lists
      *
-     * Called at the start of composable to populate the ongoingLotteries and wonLotteries lists
+     * Called by the screen when it opens and whenever [lotteries] changes, to fill the
+     * ongoingLotteries and wonLotteries lists
      *
      * @param [profileID] is profileID of the entrant used to look up which lotteries they're in
      */

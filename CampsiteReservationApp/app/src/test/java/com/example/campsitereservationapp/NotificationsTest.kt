@@ -1,4 +1,4 @@
-/* File to test the Notifications document */
+/** File to test the Notifications document */
 
 package com.example.campsitereservationapp
 

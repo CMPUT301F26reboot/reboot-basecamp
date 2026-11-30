@@ -48,8 +48,8 @@ import java.util.Date
  * card at the top, the Danger section with the cancel button, and the confirm-cancel dialog.
  *
  * Outstanding issues:
- *  - Cancelling marks the lottery as cancelled; entrants on its waitlist are not notified yet
- *    because the app has no notifications.
+ *  - Cancelling marks the lottery as cancelled, but entrants on its waitlist are not sent a
+ *    notification about it.
  *
  * [LotterySummaryCard] itself is the card at the top of the edit screen: the first campsite's
  * photo and address, every campsite's name, how many entrants are enrolled, and a status badge.

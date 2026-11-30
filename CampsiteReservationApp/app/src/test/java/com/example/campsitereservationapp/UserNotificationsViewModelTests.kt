@@ -1,4 +1,4 @@
-/*
+/**
  * This file tests the user notifications view model, including the notifications on/off setting
  *
  * AI use:
