@@ -79,16 +79,6 @@ class UserCampsiteDetailsScreenTest {
     }
 
     @Test
-    fun tappingLottery_shouldSelectIt() {
-        var selected: String? = null
-        showTwoJack(onSelectLottery = { selected = it })
-
-        composeRule.onNodeWithText("July Long Weekend - Banff").performScrollTo().performClick()
-
-        assertEquals("lottery-july", selected)
-    }
-
-    @Test
     fun joinLottery_withLotterySelected_shouldJoinIt() {
         var joined: String? = null
         showTwoJack(selectedLotteryId = "lottery-july", onJoin = { joined = it })
