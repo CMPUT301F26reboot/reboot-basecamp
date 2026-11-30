@@ -9,10 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
+import com.example.campsitereservationapp.utils.appDateFormat
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import java.io.File
-import com.example.campsitereservationapp.utils.appDateFormat
 
 /** The filter tabs on the reservation lists: every reservation, current, past, or cancelled. */
 enum class ReservationFilter { All, Reserved, Past, Cancelled }

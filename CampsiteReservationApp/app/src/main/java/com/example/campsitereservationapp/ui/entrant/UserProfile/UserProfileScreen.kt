@@ -73,8 +73,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.campsitereservationapp.ui.components.BackButtonAndHeaderScreenComponent
 import com.example.campsitereservationapp.ui.components.StatusBadge
-import com.example.campsitereservationapp.utils.decodeBase64Image
 import com.example.campsitereservationapp.ui.theme.DeleteRed
+import com.example.campsitereservationapp.utils.decodeBase64Image
 
 
 /**

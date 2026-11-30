@@ -3,7 +3,6 @@
  */
 package com.example.campsitereservationapp.ui.entrant.Reservations
 
-import com.example.campsitereservationapp.utils.endOfDay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,9 +45,10 @@ import coil.compose.AsyncImage
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
-import java.util.Date
-import com.example.campsitereservationapp.ui.theme.PillShape
 import com.example.campsitereservationapp.ui.theme.Emerald40
+import com.example.campsitereservationapp.ui.theme.PillShape
+import com.example.campsitereservationapp.utils.endOfDay
+import java.util.Date
 
 
 /**

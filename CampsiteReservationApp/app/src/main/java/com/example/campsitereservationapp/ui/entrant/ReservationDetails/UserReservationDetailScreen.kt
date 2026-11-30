@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Dangerous
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Star
@@ -42,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,14 +53,12 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.Reserv
 import com.example.campsitereservationapp.ui.components.AvailabilityCalendar
 import com.example.campsitereservationapp.ui.entrant.TripOverview.canShowTripOverview
 import com.example.campsitereservationapp.ui.theme.Emerald10
+import com.example.campsitereservationapp.ui.theme.PillShape
+import com.example.campsitereservationapp.ui.theme.RatingAmber
+import com.example.campsitereservationapp.ui.theme.Red10
 import com.example.campsitereservationapp.utils.decodeBase64Image
 import com.example.campsitereservationapp.utils.toDayOnly
-import com.example.campsitereservationapp.ui.theme.RatingAmber
-import com.example.campsitereservationapp.ui.theme.PillShape
-import com.example.campsitereservationapp.ui.theme.Red10
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 /**
  * Detail screen for a single reservation.

@@ -45,8 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
-import com.example.campsitereservationapp.utils.decodeBase64Image
 import com.example.campsitereservationapp.ui.theme.RatingAmber
+import com.example.campsitereservationapp.utils.decodeBase64Image
 
 /**
  * One row in the owner's campsite list: thumbnail, name, address, guests, rating, Details

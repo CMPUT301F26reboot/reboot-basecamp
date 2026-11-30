@@ -5,11 +5,11 @@
  */
 package com.example.campsitereservationapp.ui.entrant.WonSelection
 
-import com.example.campsitereservationapp.utils.appDateFormat
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.example.campsitereservationapp.ui.entrant.WonBooking.computeBookableDays
+import com.example.campsitereservationapp.utils.appDateFormat
 import com.example.campsitereservationapp.utils.toDayOnly
 import java.util.Date
 

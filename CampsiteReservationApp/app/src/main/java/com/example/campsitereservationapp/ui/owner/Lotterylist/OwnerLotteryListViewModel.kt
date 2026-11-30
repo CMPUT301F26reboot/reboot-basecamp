@@ -3,8 +3,6 @@
  */
 package com.example.campsitereservationapp.ui.owner.Lotterylist
 
-import com.example.campsitereservationapp.utils.toDayOnly
-import com.example.campsitereservationapp.utils.endOfDay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +10,8 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lis
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.example.campsitereservationapp.ui.owner.enrolledCount
+import com.example.campsitereservationapp.utils.endOfDay
+import com.example.campsitereservationapp.utils.toDayOnly
 import com.google.firebase.firestore.FieldValue
 import java.util.Date
 import java.util.concurrent.TimeUnit

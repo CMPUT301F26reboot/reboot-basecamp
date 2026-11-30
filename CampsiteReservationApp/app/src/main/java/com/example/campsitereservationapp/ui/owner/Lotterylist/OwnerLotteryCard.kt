@@ -3,8 +3,6 @@
  */
 package com.example.campsitereservationapp.ui.owner.Lotterylist
 
-import com.example.campsitereservationapp.utils.appDateFormat
-import com.example.campsitereservationapp.utils.appCalendar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.campsitereservationapp.ui.components.StatusBadge
+import com.example.campsitereservationapp.utils.appCalendar
+import com.example.campsitereservationapp.utils.appDateFormat
 import java.util.Calendar
 import java.util.Date
 

@@ -3,17 +3,9 @@
 package com.example.campsitereservationapp
 
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
-import com.example.campsitereservationapp.ui.entrant.CurrentLotteries.UserLotteryCard
-import com.example.campsitereservationapp.ui.entrant.CampsiteSearch.UserCampsiteSearchScreen
-import com.example.campsitereservationapp.ui.entrant.CurrentLotteries.UserCurrentLotteriesScreen
-import org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.Test
 
 /**
  * Intent tests for the entrant's Current Lotteries Screen: lotteries show image, name

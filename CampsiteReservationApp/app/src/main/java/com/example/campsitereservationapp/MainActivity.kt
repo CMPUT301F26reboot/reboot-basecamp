@@ -8,11 +8,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import com.example.campsitereservationapp.ui.MessageScreen
-import com.example.campsitereservationapp.ui.owner.WaitList.OwnerWaitlistScreen
 import com.example.campsitereservationapp.ui.entrant.Notifications.LocalNotifier
 import com.example.campsitereservationapp.ui.entrant.Notifications.NotificationWatcher
-import com.example.campsitereservationapp.ui.entrant.ReservationDetails.ReservationDetailScreen
 import com.example.campsitereservationapp.ui.theme.CampsiteReservationTheme
 import com.example.campsitereservationapp.utils.getDeviceId
 

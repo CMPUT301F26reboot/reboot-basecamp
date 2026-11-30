@@ -71,11 +71,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.campsitereservationapp.ui.components.AvailabilityCalendar
+import com.example.campsitereservationapp.ui.theme.PillShape
+import com.example.campsitereservationapp.ui.theme.RatingAmber
 import com.example.campsitereservationapp.utils.decodeBase64Image
 import java.time.YearMonth
 import java.util.Date
-import com.example.campsitereservationapp.ui.theme.RatingAmber
-import com.example.campsitereservationapp.ui.theme.PillShape
 
 /**
  * UserWonBookingScreen.kt

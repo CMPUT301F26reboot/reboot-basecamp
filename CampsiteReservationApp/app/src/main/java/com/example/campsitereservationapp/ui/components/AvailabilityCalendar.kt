@@ -13,8 +13,6 @@
  */
 package com.example.campsitereservationapp.ui.components
 
-import com.example.campsitereservationapp.utils.APP_TIME_ZONE
-import com.example.campsitereservationapp.utils.appCalendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,22 +44,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.campsitereservationapp.utils.APP_TIME_ZONE
+import com.example.campsitereservationapp.utils.appCalendar
 import java.text.DateFormat
 import java.time.DayOfWeek
-import java.time.Year
 import java.time.YearMonth
-import java.time.format.TextStyle as DateTextStyle
 import java.util.Calendar
 import java.util.Date
+import java.time.format.TextStyle as DateTextStyle
 
 /**
  * A month grid that shows which days are available, selected, or unavailable.

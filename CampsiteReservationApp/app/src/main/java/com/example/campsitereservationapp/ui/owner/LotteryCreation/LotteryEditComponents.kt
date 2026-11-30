@@ -3,8 +3,6 @@
  */
 package com.example.campsitereservationapp.ui.owner
 
-import com.example.campsitereservationapp.utils.toDayOnly
-import com.example.campsitereservationapp.utils.endOfDay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +39,8 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lis
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.ui.components.StatusBadge
 import com.example.campsitereservationapp.utils.decodeBase64Image
+import com.example.campsitereservationapp.utils.endOfDay
+import com.example.campsitereservationapp.utils.toDayOnly
 import java.util.Date
 
 /**
