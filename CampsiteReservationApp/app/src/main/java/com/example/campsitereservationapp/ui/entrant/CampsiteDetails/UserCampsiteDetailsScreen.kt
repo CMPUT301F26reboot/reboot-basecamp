@@ -16,6 +16,7 @@
 
 package com.example.campsitereservationapp.ui.entrant.CampsiteDetails
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,8 +71,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.campsitereservationapp.Map.MapScreenComponent
 import com.example.campsitereservationapp.R
 import com.example.campsitereservationapp.utils.decodeBase64Image
 import com.example.campsitereservationapp.ui.components.AvailabilityCalendar
@@ -82,6 +85,7 @@ import java.time.YearMonth
 import java.util.Date
 import com.example.campsitereservationapp.ui.theme.RatingAmber
 import com.example.campsitereservationapp.ui.theme.PillShape
+import com.google.firebase.firestore.GeoPoint
 
 /**
  * Display data for one lottery card, already formatted for the screen.
@@ -144,6 +148,7 @@ fun UserCampsiteDetailsScreen(
         description = listing?.description.orEmpty(),
         tags = listing?.tags.orEmpty(),
         photoUrls = listing?.photoUrls.orEmpty(),
+        geolocation = listing?.geoLocation ?: GeoPoint(0.0, 0.0),
         lotteryDays = viewModel.lotteryDays,
         desiredDaysRange = viewModel.searchRangeText,
         initialMonth = viewModel.initialMonth,
@@ -210,6 +215,7 @@ internal fun UserCampsiteDetailsContent(
     description: String,
     tags: List<String>,
     photoUrls: List<String>,
+    geolocation: GeoPoint,
     lotteryDays: Set<Date>,
     desiredDaysRange: String,
     initialMonth: YearMonth?,
@@ -411,6 +417,18 @@ internal fun UserCampsiteDetailsContent(
                             }
                         }
                     }
+
+                    if(geolocation.latitude == 0.0 && geolocation.longitude == 0.0){
+                        Text("Map Location Not Given", fontSize = 30.sp)
+                    }else{
+                        Log.d("campsite map", "Lat: ${geolocation.latitude}, Long: ${geolocation.longitude}")
+                        MapScreenComponent(
+                            latitude = geolocation.latitude,
+                            longitude = geolocation.longitude,
+                            modifier = Modifier.height(300.dp),
+                            canPickPoint = false)
+                    }
+
 
                     AvailabilityCalendar(
                         availableDays = lotteryDays,
