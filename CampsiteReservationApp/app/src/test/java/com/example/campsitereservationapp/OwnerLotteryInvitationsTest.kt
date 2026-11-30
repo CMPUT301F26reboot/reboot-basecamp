@@ -1,3 +1,6 @@
+/**
+ * This file tests the multi-owner lottery invitations in OwnerLotteryListViewModel.
+ */
 package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing

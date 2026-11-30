@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteQrCode.kt
  *
  * Owner side of the campsite QR code feature (US 02.02.01). Generates a listing's promotional QR

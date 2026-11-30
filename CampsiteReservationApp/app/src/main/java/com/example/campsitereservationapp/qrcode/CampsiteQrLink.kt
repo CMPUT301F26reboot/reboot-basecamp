@@ -1,4 +1,4 @@
-/*
+/**
  * CampsiteQrLink.kt
  *
  * Defines the link encoded in every campsite QR code (basecamp://campsite/{listingId}). It is the
