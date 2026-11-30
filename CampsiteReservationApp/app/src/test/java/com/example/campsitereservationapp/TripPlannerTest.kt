@@ -9,19 +9,15 @@
  */
 package com.example.campsitereservationapp
 
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.ui.entrant.TripOverview.Countdown
 import com.example.campsitereservationapp.ui.entrant.TripOverview.TripPhase
 import com.example.campsitereservationapp.ui.entrant.TripOverview.checkInTime
 import com.example.campsitereservationapp.ui.entrant.TripOverview.checkOutTime
 import com.example.campsitereservationapp.ui.entrant.TripOverview.countdown
-import com.example.campsitereservationapp.ui.entrant.TripOverview.directionsUri
-import com.example.campsitereservationapp.ui.entrant.TripOverview.forecastDays
 import com.example.campsitereservationapp.ui.entrant.TripOverview.tripNotifications
 import com.example.campsitereservationapp.ui.entrant.TripOverview.tripPhase
 import com.example.campsitereservationapp.utils.appCalendar
-import com.google.firebase.firestore.GeoPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

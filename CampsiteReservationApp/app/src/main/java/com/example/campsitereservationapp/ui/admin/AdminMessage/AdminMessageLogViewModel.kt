@@ -4,8 +4,8 @@
 
 package com.example.campsitereservationapp.ui.admin.AdminMessage
 
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.DatabaseModel
 
 /**
  * ViewModel for the admin message log. Shows every message between owners and entrants,

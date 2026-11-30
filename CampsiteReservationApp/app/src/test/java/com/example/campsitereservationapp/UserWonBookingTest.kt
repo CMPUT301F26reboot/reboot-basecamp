@@ -3,13 +3,12 @@
  */
 package com.example.campsitereservationapp
 
-import com.example.campsitereservationapp.utils.appCalendar
 import com.example.campsitereservationapp.ui.entrant.WonBooking.computeBookableDays
+import com.example.campsitereservationapp.utils.appCalendar
 import com.example.campsitereservationapp.utils.toDayOnly
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Calendar
 import java.util.Date
 
 class UserWonBookingTest {

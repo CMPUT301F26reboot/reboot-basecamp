@@ -7,15 +7,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Chat
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Message
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Review
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-import kotlin.jvm.java
 
 
 /**
@@ -32,7 +31,6 @@ open class DatabaseModel :ViewModel() {
     protected var reservationsRef = db.collection("Reservations")
     protected var notificationsRef = db.collection("Notifications")
     protected var chatsRef = db.collection("Chats")
-    protected var adminsRef = db.collection("Admins")
     protected var messagesRef = db.collection("Messages")
 
     protected var reviewsRef = db.collection("Reviews")

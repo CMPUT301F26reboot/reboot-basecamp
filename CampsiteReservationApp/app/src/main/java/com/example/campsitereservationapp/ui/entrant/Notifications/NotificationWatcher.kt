@@ -9,6 +9,7 @@
 package com.example.campsitereservationapp.ui.entrant.Notifications
 
 import android.content.Context
+import com.example.campsitereservationapp.ui.entrant.Notifications.NotificationWatcher.notificationsEnabled
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration

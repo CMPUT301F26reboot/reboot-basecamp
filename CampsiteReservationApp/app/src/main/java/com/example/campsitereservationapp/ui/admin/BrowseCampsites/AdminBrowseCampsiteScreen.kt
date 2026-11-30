@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.campsitereservationapp.ui.admin.BrowseComponents.DeleteDialog
 import com.example.campsitereservationapp.ui.admin.BrowseComponents.SearchBarComponent
 import com.example.campsitereservationapp.ui.components.BackButtonAndHeaderScreenComponent
+
 @Composable
 /**
  * UI for Admin Campsite Search

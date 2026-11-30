@@ -3,13 +3,13 @@
  */
 package com.example.campsitereservationapp.ui.entrant.Reservations
 
-import com.example.campsitereservationapp.utils.endOfDay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Reservation
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationsViewModel
+import com.example.campsitereservationapp.utils.endOfDay
 import java.util.Date
 
 

@@ -11,7 +11,6 @@ package com.example.campsitereservationapp
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Lottery
 import com.example.campsitereservationapp.ui.owner.OwnerLotteryCreationViewModel
-import com.example.campsitereservationapp.ui.owner.splitCampsites
 import com.google.firebase.firestore.DocumentReference
 import io.mockk.every
 import io.mockk.mockk

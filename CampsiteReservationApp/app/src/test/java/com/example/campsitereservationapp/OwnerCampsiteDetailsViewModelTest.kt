@@ -7,12 +7,12 @@ import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Res
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
 import com.example.campsitereservationapp.ui.owner.CampsiteDetails.OwnerCampsiteDetailsViewModel
 import com.example.campsitereservationapp.utils.toDayOnly
-import java.util.Date
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import java.util.Date
 
 /** Mock tests for [OwnerCampsiteDetailsViewModel] functions such as: finding a campsite,
  * filtering its reservations, collecting its reserved nights, counting bookings,

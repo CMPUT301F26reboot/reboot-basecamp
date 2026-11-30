@@ -3,8 +3,6 @@
  */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents
 
-import android.devicelock.DeviceId
-import android.provider.Settings
 import com.google.firebase.firestore.DocumentId
 
 /**

@@ -8,7 +8,6 @@ import com.example.campsitereservationapp.ui.admin.BrowseProfile.canDeleteProfil
 import com.example.campsitereservationapp.ui.admin.BrowseProfile.roleLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Tests for [roleLabel], which decides if a profile shows as an entrant, owner, or admin. */

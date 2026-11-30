@@ -3,9 +3,6 @@
  */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents
 
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile.Companion.ROLE_ADMIN
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile.Companion.ROLE_ENTRANT
-import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile.Companion.ROLE_OWNER
 import com.google.firebase.firestore.DocumentId
 import java.util.Date
 

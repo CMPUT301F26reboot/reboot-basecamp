@@ -4,8 +4,6 @@
  */
 package com.example.campsitereservationapp.ui.components
 
-import com.example.campsitereservationapp.utils.appDateFormat
-import com.example.campsitereservationapp.utils.appCalendar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,8 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.example.campsitereservationapp.utils.toDayOnly
 import com.example.campsitereservationapp.ui.theme.PillShape
+import com.example.campsitereservationapp.utils.appCalendar
+import com.example.campsitereservationapp.utils.appDateFormat
+import com.example.campsitereservationapp.utils.toDayOnly
 import java.time.YearMonth
 import java.util.Calendar
 import java.util.Date

@@ -3,8 +3,6 @@
  */
 package com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents
 
-import android.location.Location
-import android.location.LocationManager
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.GeoPoint
 
