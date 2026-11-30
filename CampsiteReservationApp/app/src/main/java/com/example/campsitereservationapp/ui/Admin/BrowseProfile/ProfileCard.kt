@@ -1,5 +1,6 @@
 /**
- * This file holds the Profile Card used in AdminBrowseProfileScreen
+ * This file holds the Profile Card used in AdminBrowseProfileScreen, which also shows if the
+ * profile is an entrant, owner, or admin
  */
 package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
+import com.example.campsitereservationapp.ui.components.StatusBadge
 import com.example.campsitereservationapp.ui.owner.CampsiteList.CampsiteThumbnail
 import com.example.campsitereservationapp.ui.theme.DeleteRed
 import com.example.campsitereservationapp.ui.theme.commonButtonColour
@@ -38,7 +40,8 @@ import com.example.campsitereservationapp.ui.theme.commonButtonColour
 /**
  * Profile Card for Admin Browse Profile, Copied Campsite card from Campsite Listings
  * @param profile being displayed
- * @param onDelete action after clicking delete
+ * @param onDeleteProfile action after clicking delete
+ * @param onDeleteProfilePicture action after clicking delete on the profile picture
  */
 @Composable
 fun ProfileCard(
@@ -97,6 +100,13 @@ fun ProfileCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(Modifier.height(6.dp))
+                // shows if they're an entrant, owner, or admin so the admin can tell them apart
+                StatusBadge(
+                    text = roleLabel(profile.role),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
             }
             Spacer(modifier = Modifier.weight(1f))
 
@@ -122,4 +132,17 @@ fun ProfileCard(
             }
         }
     }
+}
+
+/**
+ * The role shown on a profile's badge.
+ *
+ * @param role the role saved on the profile.
+ * @return "Owner" or "Admin" (ignoring case), otherwise "Entrant", since profiles made before
+ *   roles were added don't have one.
+ */
+internal fun roleLabel(role: String): String = when {
+    role.equals(Profile.ROLE_OWNER, ignoreCase = true) -> Profile.ROLE_OWNER
+    role.equals(Profile.ROLE_ADMIN, ignoreCase = true) -> Profile.ROLE_ADMIN
+    else -> Profile.ROLE_ENTRANT
 }
