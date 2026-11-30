@@ -35,6 +35,7 @@ fun MapScreenComponent(
     modifier: Modifier = Modifier,
     latitude: Double = 51.1784, //default location is Banff
     longitude: Double = -115.5708,
+    canPickPoint: Boolean = true,
     viewModel: MapViewModel = viewModel()
 ) {
     //move to given location first loaded in
@@ -55,8 +56,10 @@ fun MapScreenComponent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             //next tap on the map drops a pin; result in viewModel.droppedPin
-            FloatingActionButton(onClick = { viewModel.startPinDrop() }) {
-                Icon(Icons.Filled.AddLocation, contentDescription = "Drop a pin")
+            if(canPickPoint){
+                FloatingActionButton(onClick = { viewModel.startPinDrop() }) {
+                    Icon(Icons.Filled.AddLocation, contentDescription = "Drop a pin")
+                }
             }
         }
         //optional zoom in + out buttons
