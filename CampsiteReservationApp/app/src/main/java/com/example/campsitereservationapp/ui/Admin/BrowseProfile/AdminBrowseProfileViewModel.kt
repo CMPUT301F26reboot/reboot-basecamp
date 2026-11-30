@@ -43,6 +43,10 @@ class AdminBrowseProfileViewModel(
     var ownersOnly by mutableStateOf(false)
         private set
 
+    /** True when only entrant profiles are shown (the Entrants tab). */
+    var entrantsOnly by mutableStateOf(false)
+        private set
+
     /** Runs the last search again, e.g. once profiles have loaded from Firestore. */
     fun refreshSearch() {
         profileSearch(lastKeyword)
@@ -55,11 +59,24 @@ class AdminBrowseProfileViewModel(
      */
     fun showOwnersOnly(enabled: Boolean) {
         ownersOnly = enabled
+        entrantsOnly = false // only one tab can be on at a time
         refreshSearch()
     }
 
     /**
-     * Searches for profiles based on name. While [ownersOnly] is on, only campsite owners are shown.
+     * Switches between showing every profile and only entrants.
+     *
+     * @param enabled true to show only entrants, false to show everyone.
+     */
+    fun showEntrantsOnly(enabled: Boolean) {
+        entrantsOnly = enabled
+        ownersOnly = false // only one tab can be on at a time
+        refreshSearch()
+    }
+
+    /**
+     * Searches for profiles based on name. While [ownersOnly] or [entrantsOnly] is on, only campsite
+     * owners or only entrants are shown.
      *
      * @param [keyword] string typed into search bar which is used to do a prefix query on the names of each profile
      */
@@ -67,7 +84,9 @@ class AdminBrowseProfileViewModel(
         lastKeyword = keyword
         _searchResults.clear()
         for (profile in _profiles){
-            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || profile.role == Profile.ROLE_OWNER))
+            // roleLabel matches the badge, so old profiles with no role count as entrants and admins are in neither tab
+            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || roleLabel(profile.role) == Profile.ROLE_OWNER)
+                && (!entrantsOnly || roleLabel(profile.role) == Profile.ROLE_ENTRANT))
             {
                 _searchResults.add(profile)
             }
@@ -76,7 +95,7 @@ class AdminBrowseProfileViewModel(
 
     /**
      * Deletes profile, then takes them off waitlists, cancels their unfinished reservations, and
-     * deletes any campsites they own.
+     * deletes any campsites they own. Does nothing for admin profiles.
      * @param profile what Profile is being deleted
      * @param onSuccess action if deletion successful
      * @param onFailure action if deletion not successful
@@ -86,7 +105,8 @@ class AdminBrowseProfileViewModel(
         onSuccess: () -> Unit,
         onFailure: () -> Unit
     ) {
-        if (profile.id.isBlank()) return
+        // admins can't be deleted (the button is hidden too)
+        if (profile.id.isBlank() || !canDeleteProfile(profile)) return
 
         profilesRef.document(profile.id).delete()
             .addOnSuccessListener {

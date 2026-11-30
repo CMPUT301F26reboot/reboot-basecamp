@@ -11,6 +11,9 @@
  * - make sure profile picture is deleted when they click delete profile picture button
  * - Deleting an owner also deletes their campsites, but only if the profile delete works.
  * - The Owners tab shows only owner profiles, and works with a search.
+ * - The Entrants tab shows only entrants (including old profiles with no role), and only one
+ *   tab is on at a time.
+ * - Admin profiles can't be deleted.
  * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-26_AdminBrowseAndDelete.md
  */
 package com.example.campsitereservationapp
@@ -112,6 +115,18 @@ class AdminBrowseProfileViewModelTest {
         assertEquals(listOf(jane, john), viewModel._searchResults)
         assertFalse(called)
     }
+
+    @Test
+    fun profileDelete_admin_shouldNotTouchFirestore() {
+        var called = false
+        val admin = Profile(name = "Sam Admin", deviceId = "device-sam").apply { id = "device-sam"; role = "admin" }
+
+        viewModel.profileDelete(admin, onSuccess = { called = true }, onFailure = { called = true })
+
+        verify(exactly = 0) { profileDoc.delete() }
+        assertFalse(called)
+    }
+
     @Test
     fun profilePictureDelete_success_shouldClearPictureAndCallOnSuccess() {
         var succeeded = false
@@ -233,5 +248,39 @@ class AdminBrowseProfileViewModelTest {
         viewModel.profileSearch("J")
 
         assertEquals(emptyList<Profile>(), viewModel._searchResults)
+    }
+
+    @Test
+    fun showEntrantsOnly_shouldShowOnlyEntrants() {
+        val admin = Profile(name = "Sam Admin", deviceId = "device-sam").apply { id = "device-sam"; role = "Admin" }
+        val noRole = Profile(name = "Old Profile", deviceId = "device-old").apply { id = "device-old"; role = "" }
+        firestore.deliver("Profiles", Profile::class.java, listOf(jane, john, alex, admin, noRole))
+
+        viewModel.showEntrantsOnly(true)
+
+        // owners and admins are left out, and a profile from before roles counts as an entrant
+        assertTrue(viewModel.entrantsOnly)
+        assertEquals(listOf(jane, john, noRole), viewModel._searchResults)
+    }
+
+    @Test
+    fun showEntrantsOnly_thenOwners_shouldOnlyShowOwners() {
+        firestore.deliver("Profiles", Profile::class.java, listOf(jane, john, alex))
+        viewModel.showEntrantsOnly(true)
+
+        viewModel.showOwnersOnly(true)
+
+        assertFalse(viewModel.entrantsOnly)
+        assertEquals(listOf(alex), viewModel._searchResults)
+    }
+
+    @Test
+    fun showOwnersOnly_lowercaseRole_shouldStillShowOwner() {
+        val lowercase = Profile(name = "Lee Owner", deviceId = "device-lee").apply { id = "device-lee"; role = "owner" }
+        firestore.deliver("Profiles", Profile::class.java, listOf(jane, lowercase))
+
+        viewModel.showOwnersOnly(true)
+
+        assertEquals(listOf(lowercase), viewModel._searchResults)
     }
 }
