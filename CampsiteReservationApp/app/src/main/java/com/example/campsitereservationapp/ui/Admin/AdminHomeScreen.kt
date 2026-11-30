@@ -100,7 +100,7 @@ fun AdminHomeScreen(
             ) {
                 HomeScreenButton(
                     icon = Icons.Filled.Person,
-                    text = "User",
+                    text = "Entrant",
                     onClick = onUserRoleSwitch
                 )
                 HomeScreenButton(
