@@ -103,7 +103,7 @@ fun AdminReviewsScreen(
         ) {
             item {
                 if (listingDoc != null){
-                    CampsiteDetailsCard(listingDoc)
+                    CampsiteDetailsCard(listingDoc, onReviewClick = {})
                 }
             }
 

@@ -18,6 +18,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.EventListener
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.WriteBatch
 import com.google.firebase.firestore.firestore
 import io.mockk.every
 import io.mockk.mockk
@@ -49,6 +50,13 @@ class MockFirestore {
         }
         mockkStatic("com.google.firebase.firestore.FirestoreKt")
         every { Firebase.firestore } returns db
+    }
+
+    /** Mocks the database's write batch so the test can check what is written in it. */
+    fun mockBatch(): WriteBatch {
+        val batch = mockk<WriteBatch>(relaxed = true)
+        every { db.batch() } returns batch
+        return batch
     }
 
     /** Removes all mocks. */
