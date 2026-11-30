@@ -19,7 +19,7 @@
 package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
-import com.example.campsitereservationapp.ui.Admin.CampsiteImages.CampsiteImagesViewModel
+import com.example.campsitereservationapp.ui.admin.CampsiteImages.CampsiteImagesViewModel
 import com.google.firebase.firestore.DocumentReference
 import io.mockk.every
 import io.mockk.mockk
