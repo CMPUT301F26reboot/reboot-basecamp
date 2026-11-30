@@ -1,4 +1,4 @@
-# reboot-basecamp
+# Reboot-basecamp
 
 Basecamp is an Android app for booking popular campsites fairly. Campsite owners list their sites and open lotteries for busy dates. Entrants join a lottery's waitlist, and when registration closes, winners are drawn at random and can book their stay. Admins keep the platform clean by moderating campsites, profiles, images, reviews, notifications and messages.                                                                                           
                                                                                                                                                                                                                                     
