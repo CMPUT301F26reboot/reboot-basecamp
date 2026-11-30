@@ -5,6 +5,7 @@
  * - ProfileCard: the profile's details, its role badge, and the delete buttons.
  * - CampsiteCard: the campsite's details, and the delete, images and reviews buttons.
  * - ConfirmDeleteDialog and DeleteDialog: asking before a delete, and showing whether it worked.
+ * - ReviewCard: a review's details, and the Remove Rating and Remove Review buttons.
  *
  * Each test shows only the piece of UI it checks, with test data, so nothing reads or writes
  * Firestore. The screens that load their own ViewModel are covered by the ViewModel unit tests.
@@ -23,18 +24,22 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Listing
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
+import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Review
 import com.example.campsitereservationapp.ui.Admin.AdminHomeScreen
 import com.example.campsitereservationapp.ui.Admin.BrowseCampsites.CampsiteCard
 import com.example.campsitereservationapp.ui.Admin.BrowseComponents.ConfirmDeleteDialog
 import com.example.campsitereservationapp.ui.Admin.BrowseComponents.DeleteDialog
 import com.example.campsitereservationapp.ui.Admin.BrowseProfile.ProfileCard
+import com.example.campsitereservationapp.ui.Admin.Reviews.ReviewCard
+import com.example.campsitereservationapp.utils.appDateFormat
+import java.util.Date
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** UI tests for the admin home screen, profile and campsite cards, and delete dialogs. */
+/** UI tests for the admin home screen, profile, campsite and review cards, and delete dialogs. */
 @RunWith(AndroidJUnit4::class)
 class AdminUITest {
 
@@ -108,6 +113,24 @@ class AdminUITest {
                 onConfirm = { clicked += "delete" },
                 onDismiss = { clicked += "cancel" },
                 warning = warning
+            )
+        }
+    }
+
+    private fun review(text: String, name: String = "Jane Doe") = Review(
+        listingId = "listing-lakeside",
+        entrantName = name,
+        rating = 4,
+        text = text,
+        timestamp = Date()
+    ).apply { id = "review-jane" }
+
+    private fun showReview(review: Review) {
+        composeRule.setContent {
+            ReviewCard(
+                review = review,
+                onRemoveRating = { clicked += "rating" },
+                onRemoveReview = { clicked += "review" }
             )
         }
     }
@@ -343,5 +366,51 @@ class AdminUITest {
         composeRule.setContent { DeleteDialog("Campsite", deleted, failed) }
 
         composeRule.onNodeWithText("Error: Deletion Unsuccessful").assertIsDisplayed()
+    }
+
+    // ---------- review card ----------
+
+    @Test
+    fun reviewCard_showsNameDateAndText() {
+        val review = review("Great spot by the water")
+        showReview(review)
+
+        composeRule.onNodeWithText("Jane Doe").assertIsDisplayed()
+        composeRule.onNodeWithText(appDateFormat("MMM d, yyyy").format(review.timestamp)).assertIsDisplayed()
+        composeRule.onNodeWithText("Great spot by the water").assertIsDisplayed()
+    }
+
+    @Test
+    fun reviewCard_noName_showsEntrant() {
+        showReview(review("Nice", name = ""))
+
+        composeRule.onNodeWithText("Entrant").assertIsDisplayed()
+    }
+
+    @Test
+    fun reviewCard_removeRating_callsOnRemoveRating() {
+        showReview(review("Great spot by the water"))
+
+        composeRule.onNodeWithText("Remove Rating").performClick()
+
+        assertEquals(listOf("rating"), clicked)
+    }
+
+    @Test
+    fun reviewCard_withText_removeReviewCallsOnRemoveReview() {
+        showReview(review("Great spot by the water"))
+
+        composeRule.onNodeWithText("Remove Review").performClick()
+
+        assertEquals(listOf("review"), clicked)
+    }
+
+    @Test
+    fun reviewCard_noText_hidesRemoveReview() {
+        // a rating with no written review has nothing to remove but the rating
+        showReview(review(""))
+
+        composeRule.onNodeWithText("Remove Review").assertDoesNotExist()
+        composeRule.onNodeWithText("Remove Rating").assertIsDisplayed()
     }
 }
