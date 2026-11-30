@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.campsitereservationapp.ui.owner.campsitedetails.MapSection
 import com.google.firebase.firestore.GeoPoint
 
 /**

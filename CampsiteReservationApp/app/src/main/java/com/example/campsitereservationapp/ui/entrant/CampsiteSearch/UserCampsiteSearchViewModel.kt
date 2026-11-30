@@ -15,6 +15,7 @@ import java.util.Date
 /**
  * Filters the campsites for the entrant's search by keyword, location, guest count and selected
  * dates, and tracks which dates are selected.
+ * The search list starts empty; the entrant needs to press Search to view the campsites.
  */
 class UserCampsiteSearchViewModel: ListingViewModel() {
     /** The campsites that match the current search. */

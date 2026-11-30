@@ -207,9 +207,18 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
 
             val allPhotos = existingPhotos + encodedPhotos
             val listingId = editingListingId
-            if (listingId == null) saveListing(ownerId, allPhotos) else updateListing(listingId, allPhotos)
+            if (listingId == null) saveListing(ownerId, allPhotos) else updateListing(listingId, allPhotos, ownerId)
         }
     }
+
+    /**
+     * The owner's name from their profile, shown as "Owner" on the entrant's campsite screens.
+     *
+     * @param ownerId the owner's profile ID.
+     * @return the name, or "" if the profile hasn't loaded or doesn't exist.
+     */
+    private fun ownerNameFor(ownerId: String): String =
+        _profiles.firstOrNull { it.id == ownerId || it.deviceId == ownerId }?.name.orEmpty()
 
     /** Adds the form to Firestore as a new Listing. */
     private fun saveListing(ownerId: String, encodedPhotos: List<String>) {
@@ -219,6 +228,7 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
             maxOccupancy = maxOccupancy,
             description = overview.trim(),
             ownerID = ownerId,
+            ownerName = ownerNameFor(ownerId),
             tags = tags,
             photoUrls = encodedPhotos,
             geoLocation = geoLocation,
@@ -238,8 +248,8 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
     }
 
     /** Saves the form's fields to the existing listing, keeping its owner, rating and reviews. */
-    private fun updateListing(listingId: String, photoUrls: List<String>) {
-        val changes = mapOf(
+    private fun updateListing(listingId: String, photoUrls: List<String>, ownerId: String) {
+        val changes = mutableMapOf<String, Any>(
             "name" to siteName.trim(),
             "address" to location.trim(),
             "maxOccupancy" to maxOccupancy,
@@ -250,6 +260,9 @@ class OwnerCampsiteRegistrationViewModel : DatabaseModel() {
             "rules" to rules.trim(),
             "rulesAcceptanceRequired" to rulesAcceptanceRequired
         )
+        // fills in the name on campsites saved before it was stored; skipped if the profile isn't loaded
+        val ownerName = ownerNameFor(ownerId)
+        if (ownerName.isNotBlank()) changes["ownerName"] = ownerName
 
         listingsRef.document(listingId).update(changes)
             .addOnSuccessListener {

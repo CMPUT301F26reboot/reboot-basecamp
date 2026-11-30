@@ -44,9 +44,11 @@ class Lottery(var dates: List<Date> = emptyList(),
 
     var pendingCampsiteIDs: List<String> = emptyList()
 
-    /** Adds [entrant] to this lottery's waitlist.
+    /**
+     * Adds an entrant to this lottery's waitlist.
      *
-     * Takes the DeviceID of the entrant and adds it to the waiting list*/
+     * @param entrantID the entrant's profile ID (their device ID).
+     */
     fun addEntrant(entrantID: String) {
         var templist = ArrayList<String>()
         for(id in waitlist){
