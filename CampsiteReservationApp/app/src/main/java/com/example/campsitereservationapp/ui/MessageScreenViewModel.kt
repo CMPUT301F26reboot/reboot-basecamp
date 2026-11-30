@@ -12,6 +12,7 @@ import com.example.campsitereservationapp.ui.Admin.AdminMessage.chatRoleOf
 import com.example.campsitereservationapp.ui.Admin.AdminMessage.nameWithRole
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.ListenerRegistration
 
 /**
  * View Model for the message screen
@@ -25,6 +26,8 @@ class MessageScreenViewModel: DatabaseModel() {
 
     var myChat = chatsRef.document()
     var messages = mutableStateListOf<Message>()
+
+    private var listener: ListenerRegistration? = null
 
 
     /**
@@ -68,6 +71,16 @@ class MessageScreenViewModel: DatabaseModel() {
         findChat(ownerID = firstID, entrantID = secondID) {
             findChat(ownerID = secondID, entrantID = firstID) {}
         }
+    }
+
+    /**
+     * Removes the listener for myChat
+     *
+     * Keeping unnecessary listeners lowers performance so we must remove them
+     * when the composable is disposed of
+     */
+    fun end(){
+        listener?.remove()
     }
 
     /**
@@ -165,7 +178,7 @@ class MessageScreenViewModel: DatabaseModel() {
 
 
     private fun addChatListener(){
-        myChat.addSnapshotListener { snapshot, error ->
+        listener = myChat.addSnapshotListener { snapshot, error ->
             if(error != null){
                 return@addSnapshotListener
             }
