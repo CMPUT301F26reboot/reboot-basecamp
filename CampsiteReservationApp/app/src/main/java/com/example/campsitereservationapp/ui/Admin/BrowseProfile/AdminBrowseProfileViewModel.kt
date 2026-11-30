@@ -95,7 +95,7 @@ class AdminBrowseProfileViewModel(
 
     /**
      * Deletes profile, then takes them off waitlists, cancels their unfinished reservations, and
-     * deletes any campsites they own.
+     * deletes any campsites they own. Does nothing for admin profiles.
      * @param profile what Profile is being deleted
      * @param onSuccess action if deletion successful
      * @param onFailure action if deletion not successful
@@ -105,7 +105,8 @@ class AdminBrowseProfileViewModel(
         onSuccess: () -> Unit,
         onFailure: () -> Unit
     ) {
-        if (profile.id.isBlank()) return
+        // admins can't be deleted (the button is hidden too)
+        if (profile.id.isBlank() || !canDeleteProfile(profile)) return
 
         profilesRef.document(profile.id).delete()
             .addOnSuccessListener {

@@ -106,7 +106,8 @@ fun AdminBrowseProfilesScreen(
                     ProfileCard(
                         profile = profile,
                         onDeleteProfile = { confirmDelete.value = "Profile" to profile },
-                        onDeleteProfilePicture = { confirmDelete.value = "Profile Picture" to profile }
+                        onDeleteProfilePicture = { confirmDelete.value = "Profile Picture" to profile },
+                        canDeleteProfile = canDeleteProfile(profile)
                     )
                 }
             }

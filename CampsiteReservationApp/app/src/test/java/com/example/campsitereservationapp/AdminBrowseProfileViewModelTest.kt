@@ -13,6 +13,7 @@
  * - The Owners tab shows only owner profiles, and works with a search.
  * - The Entrants tab shows only entrants (including old profiles with no role), and only one
  *   tab is on at a time.
+ * - Admin profiles can't be deleted.
  * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-26_AdminBrowseAndDelete.md
  */
 package com.example.campsitereservationapp
@@ -114,6 +115,18 @@ class AdminBrowseProfileViewModelTest {
         assertEquals(listOf(jane, john), viewModel._searchResults)
         assertFalse(called)
     }
+
+    @Test
+    fun profileDelete_admin_shouldNotTouchFirestore() {
+        var called = false
+        val admin = Profile(name = "Sam Admin", deviceId = "device-sam").apply { id = "device-sam"; role = "admin" }
+
+        viewModel.profileDelete(admin, onSuccess = { called = true }, onFailure = { called = true })
+
+        verify(exactly = 0) { profileDoc.delete() }
+        assertFalse(called)
+    }
+
     @Test
     fun profilePictureDelete_success_shouldClearPictureAndCallOnSuccess() {
         var succeeded = false

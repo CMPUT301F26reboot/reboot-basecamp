@@ -42,12 +42,14 @@ import com.example.campsitereservationapp.ui.theme.commonButtonColour
  * @param profile being displayed
  * @param onDeleteProfile action after clicking delete
  * @param onDeleteProfilePicture action after clicking delete on the profile picture
+ * @param canDeleteProfile false hides the delete profile button, e.g. for admin profiles
  */
 @Composable
 fun ProfileCard(
     profile: Profile,
     onDeleteProfile: () -> Unit,
-    onDeleteProfilePicture: () -> Unit
+    onDeleteProfilePicture: () -> Unit,
+    canDeleteProfile: Boolean = true
 ) {
     //copied from owner campsite listings screen
     Card(
@@ -113,19 +115,21 @@ fun ProfileCard(
             //right side buttons
             Column(
             ) {
-                //delete button
-                IconButton(
-                    onClick = onDeleteProfile,
-                    shape = MaterialTheme.shapes.medium,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = DeleteRed,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete profile",
-                    )
+                //delete button, hidden for admins
+                if (canDeleteProfile) {
+                    IconButton(
+                        onClick = onDeleteProfile,
+                        shape = MaterialTheme.shapes.medium,
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = DeleteRed,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete profile",
+                        )
+                    }
                 }
 
 
@@ -146,3 +150,13 @@ internal fun roleLabel(role: String): String = when {
     role.equals(Profile.ROLE_ADMIN, ignoreCase = true) -> Profile.ROLE_ADMIN
     else -> Profile.ROLE_ENTRANT
 }
+
+/**
+ * Whether an admin may delete this profile. Admin profiles can't be deleted, since there's no
+ * way to make someone an admin again from the app.
+ *
+ * @param profile the profile to check.
+ * @return false for admins, true for entrants and owners.
+ */
+internal fun canDeleteProfile(profile: Profile): Boolean =
+    roleLabel(profile.role) != Profile.ROLE_ADMIN
