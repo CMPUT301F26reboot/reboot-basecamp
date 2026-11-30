@@ -15,6 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
+/**
+ * The back button in the top-left corner of a home screen.
+ *
+ * @param onBack called when the button is tapped.
+ */
 @Composable
 fun HomeScreenBackButton(
     onBack: () -> Unit

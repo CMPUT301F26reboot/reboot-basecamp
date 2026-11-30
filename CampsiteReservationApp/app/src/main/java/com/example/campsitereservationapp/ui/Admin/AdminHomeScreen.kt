@@ -35,9 +35,6 @@ import com.example.campsitereservationapp.ui.Admin.HomeScreenComponents.HomeScre
  * The administrator's home screen: the logo, buttons for managing campsites and profiles and for
  * the notification and message logs, and a Role Switch button that expands to switch into the
  * entrant or owner side of the app.
- *
- * Outstanding issues:
- *  - Manage Campsites, Manage Profiles, both logs and the profile button have no screens yet.
  */
 @Composable
 fun AdminHomeScreen(

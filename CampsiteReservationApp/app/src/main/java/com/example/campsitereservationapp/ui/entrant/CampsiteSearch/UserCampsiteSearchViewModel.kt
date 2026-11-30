@@ -12,8 +12,15 @@ import com.example.campsitereservationapp.utils.toDayOnly
 import java.util.Calendar
 import java.util.Date
 
+/**
+ * Filters the campsites for the entrant's search by keyword, location, guest count and selected
+ * dates, and tracks which dates are selected.
+ */
 class UserCampsiteSearchViewModel: ListingViewModel() {
+    /** The campsites that match the current search. */
      var _searchResults = mutableStateListOf<Listing>()
+
+    /** The days the entrant has selected on the calendar. */
      var _selectedDates = mutableStateSetOf<Date>()
 
 
