@@ -43,6 +43,10 @@ class AdminBrowseProfileViewModel(
     var ownersOnly by mutableStateOf(false)
         private set
 
+    /** True when only entrant profiles are shown (the Entrants tab). */
+    var entrantsOnly by mutableStateOf(false)
+        private set
+
     /** Runs the last search again, e.g. once profiles have loaded from Firestore. */
     fun refreshSearch() {
         profileSearch(lastKeyword)
@@ -55,11 +59,24 @@ class AdminBrowseProfileViewModel(
      */
     fun showOwnersOnly(enabled: Boolean) {
         ownersOnly = enabled
+        entrantsOnly = false // only one tab can be on at a time
         refreshSearch()
     }
 
     /**
-     * Searches for profiles based on name. While [ownersOnly] is on, only campsite owners are shown.
+     * Switches between showing every profile and only entrants.
+     *
+     * @param enabled true to show only entrants, false to show everyone.
+     */
+    fun showEntrantsOnly(enabled: Boolean) {
+        entrantsOnly = enabled
+        ownersOnly = false // only one tab can be on at a time
+        refreshSearch()
+    }
+
+    /**
+     * Searches for profiles based on name. While [ownersOnly] or [entrantsOnly] is on, only campsite
+     * owners or only entrants are shown.
      *
      * @param [keyword] string typed into search bar which is used to do a prefix query on the names of each profile
      */
@@ -67,7 +84,9 @@ class AdminBrowseProfileViewModel(
         lastKeyword = keyword
         _searchResults.clear()
         for (profile in _profiles){
-            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || profile.role == Profile.ROLE_OWNER))
+            // roleLabel matches the badge, so old profiles with no role count as entrants and admins are in neither tab
+            if(meetsKeywordRequirements(keyword, profile) && (!ownersOnly || roleLabel(profile.role) == Profile.ROLE_OWNER)
+                && (!entrantsOnly || roleLabel(profile.role) == Profile.ROLE_ENTRANT))
             {
                 _searchResults.add(profile)
             }

@@ -1,6 +1,6 @@
 /**
  * This file holds the UI for the Admin Browse Profile Screen, where an admin can search profiles,
- * switch to the Owners tab, and delete a profile or its picture.
+ * switch to the Entrants or Owners tab, and delete a profile or its picture.
  */
 package com.example.campsitereservationapp.ui.Admin.BrowseProfile
 
@@ -35,7 +35,7 @@ import com.example.campsitereservationapp.utils.getDeviceId
          * The Screen for Admin Browsing Profile,
          * basically a copy of AdminBrowseScreenProfile with modified card
          *
-         * The Owners tab shows only campsite owners, and deleting a profile warns the admin that
+         * The Entrants and Owners tabs show only entrants or campsite owners, and deleting a profile warns the admin that
          * any campsites they own will be deleted too (US 03.07.01).
          *
          * @param onBack navigate to previous screen
@@ -77,12 +77,17 @@ fun AdminBrowseProfilesScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        // Owners tab so the admin can find campsite owners that break policy (US 03.07.01)
+        // Entrants and Owners tabs so the admin can find the profile they want to remove (US 03.02.01, US 03.07.01)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
-                selected = !viewModel.ownersOnly,
-                onClick = { viewModel.showOwnersOnly(false) },
+                selected = !viewModel.ownersOnly && !viewModel.entrantsOnly,
+                onClick = { viewModel.showOwnersOnly(false) }, // turns both tabs off
                 label = { Text("All") }
+            )
+            FilterChip(
+                selected = viewModel.entrantsOnly,
+                onClick = { viewModel.showEntrantsOnly(true) },
+                label = { Text("Entrants") }
             )
             FilterChip(
                 selected = viewModel.ownersOnly,
