@@ -1,6 +1,6 @@
 /** This file contains the UI Screen for registering or editing a campsite
  *
- * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
+ * AI use:
  * - Q: Should screens connect to Firebase directly, or use getters and setters? I was worried my
  *      changes might crash Firebase (it hasn't happened).
  *   A: Go through the ViewModel. Screens read its state (getters) and call its functions, and only

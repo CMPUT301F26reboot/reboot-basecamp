@@ -1,6 +1,14 @@
 /**
  * This file schedules the Trip Overview's notifications (the day before check-in and
  * the morning of check-in) with Android's AlarmManager, and shows them when they go off.
+ *
+ * AI use:
+ * - Q: How do I send a reminder before the trip even if the app is closed?
+ *   A: Set an AlarmManager alarm with a PendingIntent to a BroadcastReceiver, and check the
+ *      reservation is still booked before showing it.
+ * - Q: Does the notification wording sound right?
+ *   A: Reworded to "Your trip is tomorrow" and "Your trip starts today" with the check-in time.
+ * - Claude helped write the KDoc comments.
  */
 package com.example.campsitereservationapp.ui.entrant.TripOverview
 

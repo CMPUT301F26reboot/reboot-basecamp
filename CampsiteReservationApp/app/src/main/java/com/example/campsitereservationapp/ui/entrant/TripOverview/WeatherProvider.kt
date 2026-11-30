@@ -3,6 +3,11 @@
  * through [WeatherProvider], so the weather API can be swapped by changing one class. The app
  * uses [OpenMeteoWeatherProvider]; [PlaceholderWeatherProvider] answers "no forecast", for tests
  * or for turning weather off.
+ *
+ * AI use:
+ * - Q: Which weather details are worth showing without crowding the screen?
+ *   A: Add rain chance and wind to the high/low, and one packing tip (rain, then wind, then cold).
+ * - Claude helped write this file and its KDoc comments.
  */
 package com.example.campsitereservationapp.ui.entrant.TripOverview
 

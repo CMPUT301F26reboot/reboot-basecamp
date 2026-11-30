@@ -1,5 +1,11 @@
 /**
  * This file tests the multi-owner lottery invitations in OwnerLotteryListViewModel.
+ *
+ * AI use:
+ * - Q: Which tests need updating for the invitations?
+ *   A: Test that invitations show only to the invited owner, a pending lottery isn't listed for
+ *      them yet, and accepting, declining or withdrawing a campsite updates the lottery.
+ * - Claude helped with parts of these tests.
  */
 package com.example.campsitereservationapp
 

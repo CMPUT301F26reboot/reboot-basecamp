@@ -1,6 +1,11 @@
 /**
  * This file contains the Owner Lottery Invitations screen, which lists every invitation from
  * another owner to add this owner's campsites to their lottery (US 02.04.08).
+ *
+ * AI use:
+ * - Q: The invitations clog the lottery list after just two. Should they have their own screen?
+ *   A: Yes, list them on a separate screen with Accept and Decline on each card.
+ * - Claude helped with parts of this code.
  */
 package com.example.campsitereservationapp.ui.owner.Lotterylist
 

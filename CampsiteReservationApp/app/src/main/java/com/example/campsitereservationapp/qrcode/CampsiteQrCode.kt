@@ -4,6 +4,14 @@
  * Owner side of the campsite QR code feature (US 02.02.01). Generates a listing's promotional QR
  * code with qrcode-kotlin, shows it in a dialog from the owner's campsite list, and lets the
  * owner download it.
+ *
+ * AI use:
+ * - Q: Entrants won't scan the QR code from the owner's phone, so how does the flow work?
+ *   A: The owner downloads the code as a PNG and shares or prints it; the entrant scans it with
+ *      their own phone's camera, which opens the app on that campsite.
+ * - Q: Should the QR code have its own folder or live in the listings folder?
+ *   A: Its own qrcode folder, since both the owner and entrant sides use it.
+ * - Claude helped with parts of this code.
  */
 package com.example.campsitereservationapp.qrcode
 

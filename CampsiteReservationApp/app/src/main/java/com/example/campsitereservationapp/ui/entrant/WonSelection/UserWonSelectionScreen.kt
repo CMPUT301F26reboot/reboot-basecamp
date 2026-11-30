@@ -1,5 +1,7 @@
 /**
  * This file contains the UI for the User Won Selection Screen
+ *
+ * AI Reference: AI Use Logs - Jacob/Claude-Chat-Log_2026-11-03_UserWonSelectionScreen.md
  */
 package com.example.campsitereservationapp.ui.entrant.WonSelection
 

@@ -1,6 +1,10 @@
 /**
  * This file tests the Trip Overview's weather: the packing tip, and reading Open-Meteo's answer.
  * No network is used.
+ *
+ * AI use:
+ * - Q: How do I test the weather without calling Open-Meteo?
+ *   A: Pass a sample JSON answer to parseOpenMeteo; these tests were written using Claude's output.
  */
 package com.example.campsitereservationapp
 

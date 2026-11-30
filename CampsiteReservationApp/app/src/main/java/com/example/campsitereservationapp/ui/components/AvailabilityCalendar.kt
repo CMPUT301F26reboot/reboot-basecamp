@@ -1,6 +1,5 @@
 /** This file handles the calendar used in the app,
- * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
- * - Claude also helped write the screen code and the KDoc comments.
+ * AI use:
  * - Q: Is there documentation for an availability calendar in Compose?
  *   A: Material 3 DatePicker/DateRangePicker can only pick one date or one range, not colour many
  *      days, so a custom grid fits better. Useful docs: Compose layout basics, java.util.Calendar;

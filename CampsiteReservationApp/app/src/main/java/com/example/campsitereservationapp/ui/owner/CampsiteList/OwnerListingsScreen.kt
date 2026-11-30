@@ -2,7 +2,7 @@
  * This file is the UI component of the Owner Listing Screen
  * it uses the ListingViewModel as its viewModel
  *
- * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
+ * AI use:
  * - Q: How do I find only this owner's campsites?
  *   A: Filter by ownerID, or query Firestore with whereEqualTo("ownerID", id).
  * - Q: What's the easiest way to show the cards?

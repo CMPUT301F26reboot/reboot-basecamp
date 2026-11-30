@@ -1,5 +1,8 @@
 /**
  * This file contains the test for the Message class
+ *
+ * AI use:
+ * - These tests were written using Claude's output.
  */
 package com.example.campsitereservationapp
 

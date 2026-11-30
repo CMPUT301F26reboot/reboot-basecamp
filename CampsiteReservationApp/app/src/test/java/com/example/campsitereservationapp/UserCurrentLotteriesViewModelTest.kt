@@ -1,8 +1,15 @@
 /**
  * This file contains the tests for UserCurrentLotteriesViewModel
  *
- * AI use (full log: "AI Use Logs - Jeel/AI-Use-Log_Jeel.md"):
-  * -This mock tests were written using Claude's output.
+ * AI use:
+ * - Q: How do I test the ongoing and won lottery lists without a real Firestore?
+ *   A: Use MockFirestore to deliver sample lotteries, call start(profileId), then check
+ *      ongoingLotteries and wonLotteries.
+ * - Q: Give me a list of the main things I need to test in the current lotteries model?
+ *   A: 1) start() puts lotteries the entrant is waiting in under ongoing and ones they won under
+ *      won, leaving out cancelled ones; 2) calling start() again doesn't add duplicates;
+ *      3) getLotteryImage() uses a photo from one of the lottery's campsites, or "" if none has
+ *      one; 4) leaveLottery() removes the entrant from that lottery's waitlist.
  */
 package com.example.campsitereservationapp
 

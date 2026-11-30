@@ -1,6 +1,11 @@
 /**
  * This file tests TripPlanner.kt, the logic behind the Trip Overview: check-in and check-out
  * times, the trip's phase, the countdown, the reminders, the forecast days and directions.
+ *
+ * AI use:
+ * - Q: Which model and control classes are missing tests? Keep them simple.
+ *   A: TripPlanner, the weather, Message and CampsiteQrLink; these tests were written using
+ *      Claude's output.
  */
 package com.example.campsitereservationapp
 

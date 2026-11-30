@@ -1,5 +1,8 @@
 /**
  * This file tests CampsiteQrLink, the link stored in every campsite's QR code
+ *
+ * AI use:
+ * - These tests were written help of gemini.
  */
 package com.example.campsitereservationapp
 
