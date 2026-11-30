@@ -216,7 +216,7 @@ internal fun UserSignUpContent(
                             text = when {
                                 isSaving -> "Creating Account..."
                                 isOwnerSignUp -> "Create Owner Account"
-                                else -> "Create Account"
+                                else -> "Create Entrant Account"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Medium
