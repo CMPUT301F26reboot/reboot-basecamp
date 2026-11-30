@@ -230,7 +230,6 @@ fun UserReservationContent(
                 items(rows, key = { it.first.id }) { (reservation, listing) ->
                     val past = isPast(reservation)
                     ReservationCard(
-                        reservation = reservation,
                         listing = listing,
                         isPast = past,
                         isCancelling = isCancelling,
@@ -269,7 +268,6 @@ fun UserReservationContent(
  */
 @Composable
 private fun ReservationCard(
-    reservation: Reservation,
     listing: Listing?,
     isPast: Boolean,
     isCancelling: Boolean,

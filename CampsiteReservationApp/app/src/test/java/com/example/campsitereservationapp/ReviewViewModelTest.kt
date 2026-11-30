@@ -200,12 +200,8 @@ class ReviewViewModelTest {
     }
 
     @Test
-    fun postReview_missingStarsOrText_shouldNotSave() {
+    fun postReview_missingStars_shouldNotSave() {
         viewModel.onTextChanged("No stars")
-        viewModel.postReview("reservation-past")
-
-        viewModel.onRatingChanged(5)
-        viewModel.onTextChanged("   ")
         viewModel.postReview("reservation-past")
 
         verify(exactly = 0) { batch.commit() }

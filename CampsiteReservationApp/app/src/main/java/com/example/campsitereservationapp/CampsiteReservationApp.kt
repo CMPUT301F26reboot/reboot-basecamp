@@ -232,12 +232,14 @@ fun CampsiteReservationApp() {
                 navArgument("end") { type = NavType.StringType; nullable = true; defaultValue = null }
             )
         ) { entry ->
+            val listingId: String = entry.arguments?.getString("listingId").orEmpty()
             UserCampsiteDetailsScreen(
-                listingId = entry.arguments?.getString("listingId").orEmpty(),
+                listingId = listingId,
                 profileId = deviceId,
                 searchStart = entry.arguments?.getString("start")?.toLongOrNull()?.let(::Date),
                 searchEnd = entry.arguments?.getString("end")?.toLongOrNull()?.let(::Date),
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onReviewClick = { navController.navigate("userReview?listingId=$listingId") }
             )
         }
 
@@ -247,13 +249,13 @@ fun CampsiteReservationApp() {
             UserReservationsScreen(
                 profileId = deviceId,
                 onBack  = {
-                    navController.navigate("userHome")
+                    navController.popBackStack()
                 },
                 onOpenReservation = { reservationId->
                     navController.navigate("userReservationDetails/$reservationId")
                 },
                 onLeaveReview = { reservationId ->
-                    navController.navigate("userReview/$reservationId")
+                    navController.navigate("userReview?reservationId=$reservationId")
                 }
             )
         }
@@ -298,15 +300,23 @@ fun CampsiteReservationApp() {
             )
         }
         composable(
-            route = "userReview/{reservationId}",
+            route = "userReview?reservationId={reservationId}&listingId={listingId}",
             arguments = listOf(
                 navArgument("reservationId") {
                     type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("listingId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
                 }
             )
         ){ entry ->
             UserReviewsScreen(
-                reservationId = entry.arguments?.getString("reservationId").orEmpty(),
+                reservationId = entry.arguments?.getString("reservationId"),
+                listingId = entry.arguments?.getString("listingId").orEmpty(),
                 onBack = {
                     navController.popBackStack()
                 }
@@ -319,7 +329,7 @@ fun CampsiteReservationApp() {
             UserCurrentLotteriesScreen(
                 profileId = deviceId,
                 onBack = {
-                    navController.navigate("userHome")
+                    navController.popBackStack()
                 },
                 onToBooking = { lotteryId ->
                     navController.navigate("userWonSelection/$lotteryId")
@@ -378,7 +388,7 @@ fun CampsiteReservationApp() {
         ){
             UserNotificationsScreen(
                 profileId = deviceId,
-                onBack = { navController.navigate("userHome") },
+                onBack = { navController.popBackStack() },
                 onOpenNotif= {notifType, reservationId, lotteryId ->
                     // notification types: wonLottery, lostLottery, reserveConfirm, reserveCancel, ownerNotif
                     if (notifType == "wonLottery" && lotteryId != ""){
@@ -558,13 +568,17 @@ fun CampsiteReservationApp() {
                 }
             )
         ) { entry ->
+            val listingId = entry.arguments?.getString("listingId").orEmpty()
             OwnerCampsiteDetailsScreen(
-                listingId = entry.arguments?.getString("listingId").orEmpty(),
+                listingId = listingId,
                 onBack = {
                     navController.popBackStack()
                 },
                 onOpenReservation = {reservation ->
                     navController.navigate("ownerReservationDetails/${reservation.id}")
+                },
+                onReviewClick = {
+                    navController.navigate("userReview?listingId=$listingId")
                 }
             )
         }
@@ -622,7 +636,7 @@ fun CampsiteReservationApp() {
             OwnerNotifLogScreen(
                 profileId = deviceId,
                 onBack = {
-                    navController.navigate("ownerHome")
+                    navController.popBackStack()
                 },
                 onOpenNotif = { lotteryId ->
                     navController.navigate( "ownerSendNotif/$lotteryId")
@@ -741,11 +755,15 @@ fun CampsiteReservationApp() {
                 }
             )
         ) { entry ->
+            val listingId = entry.arguments?.getString("listingId").orEmpty()
             CampsiteImagesScreen(
-                listingID = entry.arguments?.getString("listingId").orEmpty(),
+                listingID = listingId,
                 onBack = {
                     navController.popBackStack()
                 },
+                onReviewClick = {
+                    navController.navigate("adminCampsiteReviews/$listingId")
+                }
             )
         }
 

@@ -33,17 +33,19 @@ import com.example.campsitereservationapp.ui.Admin.BrowseComponents.ConfirmDelet
 import com.example.campsitereservationapp.ui.Admin.BrowseComponents.DeleteDialog
 import com.example.campsitereservationapp.ui.owner.CampsiteDetails.CampsiteDetailsCard
 
+/**
+ * Screen to view images of a campsite,
+ * code is a modified version of Owner campsite details screen
+ *
+ * @param listingID ID of listing/campsite clicked
+ * @param onBack navigate to previous screen
+ * @param onReviewClick navigate to the campsite's reviews
+ */
 @Composable
-        /**
-         * Screen to view images of a campsite,
-         * code is a modified version of Owner campsite details screen
-         *
-         * @param listingID ID of listing/campsite clicked
-         * @param onBack navigate to previous screen
-         */
 fun CampsiteImagesScreen(
     listingID: String,
     onBack: () -> Unit,
+    onReviewClick: () -> Unit,
     viewModel: CampsiteImagesViewModel = viewModel()
 ) {
     val listingDoc = viewModel.getListing(listingID)
@@ -90,7 +92,7 @@ fun CampsiteImagesScreen(
         ) {
             item {
                 if (listingDoc != null){
-                    CampsiteDetailsCard(listingDoc)
+                    CampsiteDetailsCard(listingDoc, onReviewClick)
                 }
             }
             //AI Usage - Copilot, items() is prompted

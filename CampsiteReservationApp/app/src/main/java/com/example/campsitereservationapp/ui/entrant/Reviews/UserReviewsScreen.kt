@@ -119,7 +119,7 @@ fun UserReviewsScreen(
                         OutlinedTextField(
                             value = viewModel.reviewText,
                             onValueChange = viewModel::onTextChanged,
-                            label = { Text("Your review") },
+                            label = { Text("Your review (optional)") },
                             minLines = 3,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -129,7 +129,6 @@ fun UserReviewsScreen(
                         Button(
                             onClick = { viewModel.postReview(reservation.id) },
                             enabled = viewModel.rating > 0 &&
-                                    viewModel.reviewText.isNotBlank() &&
                                     !viewModel.isPosting,
                             shape = MaterialTheme.shapes.small,
                             modifier = Modifier
@@ -212,7 +211,9 @@ private fun ReviewCard(review: Review, photo: String) {
                 }
             }
             Stars(rating = review.rating, size = 16.dp)
-            Text(review.text, style = MaterialTheme.typography.bodyMedium)
+            if (review.text.isNotBlank()) {
+                Text(review.text, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

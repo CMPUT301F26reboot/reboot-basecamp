@@ -101,7 +101,7 @@ class ReviewViewModel : ReservationsViewModel() {
      * @param reservationId the stay being reviewed
      */
     fun postReview(reservationId: String) {
-        if (isPosting || rating !in 1..5 || reviewText.isBlank()) return
+        if (isPosting || rating !in 1..5) return
         val reservation: Reservation =
             allReservations.firstOrNull { it.id == reservationId } ?: return
         if (reservation.rated || !hasStayed(reservation)) return

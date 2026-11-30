@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import com.example.campsitereservationapp.ui.components.AvailabilityCalendar
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Models.ReservationFilter
 import com.example.campsitereservationapp.ui.owner.CampsiteRegister.LabeledField
 import com.example.campsitereservationapp.ui.owner.CampsiteRegister.SectionHeader
+import com.example.campsitereservationapp.ui.theme.RatingAmber
 import com.example.campsitereservationapp.utils.APP_TIME_ZONE
 import com.example.campsitereservationapp.utils.appDateFormat
 import com.example.campsitereservationapp.utils.decodeBase64Image
@@ -49,6 +51,7 @@ import java.time.YearMonth
  * @param listingId id of the campsite to display.
  * @param onBack called when the back arrow is tapped.
  * @param onOpenReservation called with the reservation whose row was tapped.
+ * @param onReviewClick called when the reviews card is tapped.
  * @param viewModel source of listing, reservation and guest data.
  */
 
@@ -57,6 +60,7 @@ fun OwnerCampsiteDetailsScreen(
     listingId: String,
     onBack: () -> Unit,
     onOpenReservation: (Reservation) -> Unit,
+    onReviewClick: () -> Unit,
     viewModel: OwnerCampsiteDetailsViewModel = viewModel()
 ) {
     val listing = viewModel.getListing(listingId)
@@ -104,7 +108,7 @@ fun OwnerCampsiteDetailsScreen(
                 //campsite name, image, location, and max occupancy
                 item { CampsiteHeader(listing) }
                 // campsite details
-                item { CampsiteDetailsCard(listing) }
+                item { CampsiteDetailsCard(listing, onReviewClick) }
                 // calendar
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -257,7 +261,7 @@ private fun CampsiteHeader(listing: Listing) {
  * @param listing the campsite to describe.
  */
 @Composable
-fun CampsiteDetailsCard(listing: Listing) {
+fun CampsiteDetailsCard(listing: Listing, onReviewClick: () -> Unit) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -284,6 +288,25 @@ fun CampsiteDetailsCard(listing: Listing) {
                     "${listing.address} · ${listing.geoLocation.latitude}, ${listing.geoLocation.longitude}",
                     style = MaterialTheme.typography.bodyLarge
                 )
+            }
+            LabeledField(label = "Reviews") {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable(onClick = onReviewClick)
+                ) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = RatingAmber,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "${listing.rating} (${listing.numOfReviews} reviews)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
