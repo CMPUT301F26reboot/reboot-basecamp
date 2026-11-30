@@ -71,3 +71,10 @@ jobs:
           disable-animations: true
           working-directory: CampsiteReservationApp
           script: ./gradlew connectedDebugAndroidTest
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-report
+          path: CampsiteReservationApp/app/build/reports/androidTests/
