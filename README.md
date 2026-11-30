@@ -25,7 +25,7 @@ Once a stay is booked, the entrant gets a **Trip Overview** screen for that rese
 
  ## Documentation (Wiki)                                                                                                                                                                                                           
   - [CRC Cards](https://github.com/CMPUT301F26reboot/reboot-basecamp/wiki/CRC-Cards)                                                                                                                                                
-  - [UML Class Diagram](https://github.com/CMPUT301F26reboot/reboot-basecamp/wiki/Part-3-%E2%80%90-UML-Class-Diagram)                                                                                                               
+  - [UML Class Diagram](https://github.com/CMPUT301F26reboot/reboot-basecamp/wiki/UML-Class-Diagram)                                                                                                               
   - [Sequences / Storyboard](https://github.com/CMPUT301F26reboot/reboot-basecamp/wiki/FINAL-SEQUENCES)                                                                                                                             
   - [Mockups & Screen Descriptions](https://github.com/CMPUT301F26reboot/reboot-basecamp/wiki/Part-4-%E2%80%90-FINAL-Screen-Descriptions)                                                                                           
   - [Meeting Logs](https://github.com/CMPUT301F26reboot/reboot-basecamp/wiki/Meeting-Logs)                                                                                                                                                                                                                             

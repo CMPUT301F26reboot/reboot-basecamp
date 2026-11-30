@@ -9,7 +9,7 @@
  */
 package com.example.campsitereservationapp
 
-import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminAccessViewModel
+import com.example.campsitereservationapp.ui.admin.AdminSetup.AdminAccessViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference

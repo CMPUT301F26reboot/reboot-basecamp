@@ -10,7 +10,7 @@ package com.example.campsitereservationapp
 
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Notifications
 import com.example.campsitereservationapp.AppUI.DatabaseComponents.Documents.Profile
-import com.example.campsitereservationapp.ui.Admin.Notifications.AdminNotificationLogsViewModel
+import com.example.campsitereservationapp.ui.admin.Notifications.AdminNotificationLogsViewModel
 import com.google.firebase.firestore.DocumentReference
 import io.mockk.every
 import io.mockk.mockk

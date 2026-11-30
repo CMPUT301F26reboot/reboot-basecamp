@@ -19,7 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.campsitereservationapp.ui.Admin.BrowseComponents.SearchBarComponent
+import com.example.campsitereservationapp.ui.admin.BrowseComponents.SearchBarComponent
 import com.example.campsitereservationapp.ui.components.BackButtonAndHeaderScreenComponent
 import com.example.campsitereservationapp.ui.components.DateRangeCalendarDialog
 import com.example.campsitereservationapp.ui.components.formatDateRange

@@ -7,8 +7,8 @@
  */
 package com.example.campsitereservationapp
 
-import com.example.campsitereservationapp.ui.Admin.AdminSetup.AdminGateState
-import com.example.campsitereservationapp.ui.Admin.AdminSetup.adminGateState
+import com.example.campsitereservationapp.ui.admin.AdminSetup.AdminGateState
+import com.example.campsitereservationapp.ui.admin.AdminSetup.adminGateState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
