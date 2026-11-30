@@ -60,6 +60,10 @@ fun MessageScreen(
         }
     }
 
+    DisposableEffect(Unit) {
+        onDispose { vm.end() }
+    }
+
     var nextText by remember {mutableStateOf("")}
     Column(
         modifier = Modifier
