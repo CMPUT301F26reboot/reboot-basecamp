@@ -54,6 +54,7 @@ import com.example.campsitereservationapp.ui.owner.OwnerHomeScreen
 import com.example.campsitereservationapp.ui.owner.CampsiteList.OwnerListingsScreen
 import com.example.campsitereservationapp.ui.owner.Lotterylist.OwnerLotteryInvitationsScreen
 import com.example.campsitereservationapp.ui.owner.Lotterylist.OwnerLotteryListScreen
+import com.example.campsitereservationapp.ui.owner.OwnerProfile.OwnerProfileScreen
 import com.example.campsitereservationapp.ui.owner.WaitList.OwnerWaitlistScreen
 import com.example.campsitereservationapp.utils.getDeviceId
 import java.util.Date
@@ -217,7 +218,7 @@ fun CampsiteReservationApp() {
                 },
                 onToDetails = { listingId, start, end ->
                     val dates = if (start != null && end !=null)
-                            "?start=${start.time}&end=${end.time}" else ""
+                        "?start=${start.time}&end=${end.time}" else ""
                     navController.navigate("campsiteDetails/$listingId$dates")
                 }
             )
@@ -386,7 +387,6 @@ fun CampsiteReservationApp() {
             }
 
             OwnerHomeScreen(
-                ownerId = deviceId,
                 onBack = backOrExit,
                 onManageLotteries = {
                     navController.navigate("ownerLotteries")
@@ -397,13 +397,36 @@ fun CampsiteReservationApp() {
                 onNotificationHistory = {
                     navController.navigate("ownerNotifLog")
                 },
-                onDeleteProfile = {
+                onProfile = {
+                    navController.navigate("ownerProfile")
+                }
+
+            )
+        }
+        composable(
+            route = "ownerProfile"
+        ){
+            val adminAccess: AdminAccessViewModel = viewModel()
+            LaunchedEffect(deviceId) {
+                adminAccess.check(deviceId)
+            }
+
+            OwnerProfileScreen(
+                ownerId = deviceId,
+                isAdmin = adminAccess.isAdmin,
+                isCheckingAdmin = adminAccess.isChecking,
+                onBack = {
+                    navController.popBackStack()
+                },
+                onPolicies = {
+                    navController.navigate("policies")
+                },
+                onDeleted = {
                     // Clear the whole back stack so back can't return to the deleted owner's screens.
                     navController.navigate("userSignUp") {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }
-                },
-                canDeleteProfile = !adminAccess.isChecking && !adminAccess.isAdmin
+                }
             )
         }
 
